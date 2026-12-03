@@ -52,6 +52,7 @@ discord-quest-helper-v*.zip
 *.exe
 *.msi
 *.txt
+!public/version.txt
 /private-scripts/*
 
 # i18n validation/audit reports
