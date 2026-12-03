@@ -241,17 +241,26 @@ const activeTimeText = computed(() => {
       v-if="density === 'compact'"
       :aria-busy="busy || undefined"
       :class="[
-        'quest-card-surface relative z-10 mb-0 overflow-hidden rounded-lg border-border/60 border-l-2 border-l-primary/35 transition-colors duration-150 hover:border-primary/35 hover:border-l-primary',
-        (busy || isActiveQuest) && 'border-primary/70 border-l-primary bg-primary/[0.03]',
+        'quest-card-surface relative z-10 mb-0 overflow-hidden rounded-xl border-border/60 bg-card/85 transition-all duration-200 hover:border-primary/45 hover:shadow-md hover:shadow-primary/5',
+        (busy || isActiveQuest) && 'border-primary/70 ring-1 ring-primary/25 bg-primary/[0.04]',
       ]"
     >
-      <div class="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex min-w-0 flex-1 items-center gap-3">
+      <div
+        v-if="heroImageUrl"
+        class="pointer-events-none absolute inset-y-0 right-0 w-48 bg-cover bg-center opacity-15"
+        :style="{ backgroundImage: `url(${JSON.stringify(networkMediaUrl(heroImageUrl))})`, maskImage: 'linear-gradient(to left, black, transparent)', WebkitMaskImage: 'linear-gradient(to left, black, transparent)' }"
+        aria-hidden="true"
+      />
+      <div class="relative flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex min-w-0 flex-1 items-center gap-3.5">
           <img
             v-if="quest.config.application?.icon"
             :src="networkMediaUrl(`https://cdn.discordapp.com/app-icons/${quest.config.application.id}/${quest.config.application.icon}.png?size=64`)"
             :alt="quest.config.application?.name"
-            class="h-10 w-10 shrink-0 rounded-md border border-border/50"
+            :class="[
+              'h-11 w-11 shrink-0 rounded-xl border border-border/60 shadow-sm',
+              isActiveQuest && 'ring-2 ring-primary/50',
+            ]"
           />
           <div class="min-w-0 flex-1 space-y-1">
             <div class="flex flex-wrap items-center gap-1.5">

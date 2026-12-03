@@ -42,8 +42,9 @@ const items = computed(() => [
     <div class="app-rail-bottom-tools">
       <slot />
       <IconTooltip :label="t('nav.settings')" side="bottom" :disabled="suspended">
-        <button type="button" :aria-label="t('nav.settings')" :aria-current="current === 'settings' ? 'page' : undefined" :class="['app-rail-button', current === 'settings' && 'app-rail-button-active']" @click="emit('navigate', 'settings')">
-          <Settings2 class="h-4 w-4" :stroke-width="1.7" aria-hidden="true" />
+        <button type="button" :aria-label="t('nav.settings')" :aria-current="current === 'settings' ? 'page' : undefined" :class="['app-rail-button app-nav-tab-button', current === 'settings' && 'app-rail-button-active']" @click="emit('navigate', 'settings')">
+          <Settings2 class="h-4 w-4 shrink-0" :stroke-width="1.7" aria-hidden="true" />
+          <span class="hidden md:inline text-xs font-medium whitespace-nowrap">{{ t('nav.settings') }}</span>
         </button>
       </IconTooltip>
     </div>

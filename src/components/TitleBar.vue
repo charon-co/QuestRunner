@@ -3,11 +3,13 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { Minus, Square, X, Copy } from 'lucide-vue-next'
 import { useVersionStore } from '@/stores/version'
+import { useQuestsStore } from '@/stores/quests'
 import AppUpdate from '@/components/AppUpdate.vue'
 
 defineProps<{ brandVisible?: boolean }>()
 const appWindow = getCurrentWindow()
 const versionStore = useVersionStore()
+const questsStore = useQuestsStore()
 const isMaximized = ref(false)
 let unlisten: (() => void) | null = null
 
@@ -60,8 +62,15 @@ async function handleDragStart(e: MouseEvent) {
         <img src="/icons/logo.png" alt="" class="h-9 w-9 rounded-[11px] pointer-events-none" />
       </span>
       <span class="app-titlebar-app-name">
-        <span class="font-semibold tracking-tight text-foreground">QuestRunner</span>
-        <span class="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">v{{ versionStore.currentVersion }}</span>
+        <span class="font-semibold tracking-tight text-foreground" style="font-family: var(--font-display)">QuestRunner</span>
+        <span class="rounded-md border border-primary/25 bg-primary/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary">v{{ versionStore.currentVersion }}</span>
+        <span
+          v-if="questsStore.activeQuestId"
+          class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          LIVE
+        </span>
       </span>
     </div>
 

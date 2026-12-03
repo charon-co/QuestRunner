@@ -2,29 +2,40 @@
   <div class="home-view fade-in">
     <div class="space-y-6">
       <div class="space-y-6">
-        <div class="flex min-w-0 items-center justify-between gap-4">
-          <div class="min-w-0 space-y-1">
-            <h2 class="ui-page-heading text-2xl font-semibold select-none">{{ t('home.dashboard_title') }}</h2>
-            <p class="text-sm text-muted-foreground text-pretty">{{ t('home.dashboard_desc') }}</p>
-          </div>
-        </div>
+        <div class="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-r from-primary/[0.09] via-card/90 to-cyan-500/[0.05] p-5 shadow-sm">
+          <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2">
+                <h2 class="ui-page-heading text-2xl font-bold select-none">{{ t('home.dashboard_title') }}</h2>
+                <span
+                  v-if="questsStore.activeQuestId"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-400"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Active
+                </span>
+              </div>
+              <p class="text-sm text-muted-foreground text-pretty">{{ t('home.dashboard_desc') }}</p>
+            </div>
 
-        <div v-if="authStore.user" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-2.5">
-            <div class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{{ t('home.view_all') }}</div>
-            <div class="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">{{ viewCounts.all }}</div>
-          </div>
-          <div class="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-2.5">
-            <div class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{{ t('home.view_ready_to_run') }}</div>
-            <div class="mt-1 font-mono text-xl font-semibold tabular-nums text-primary">{{ viewCounts.ready_to_run }}</div>
-          </div>
-          <div class="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-2.5">
-            <div class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{{ t('home.view_ready_to_claim') }}</div>
-            <div class="mt-1 font-mono text-xl font-semibold tabular-nums text-amber-500">{{ viewCounts.ready_to_claim }}</div>
-          </div>
-          <div class="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-2.5">
-            <div class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{{ t('home.view_completed') }}</div>
-            <div class="mt-1 font-mono text-xl font-semibold tabular-nums text-emerald-500">{{ viewCounts.completed }}</div>
+            <div v-if="authStore.user" class="grid grid-cols-2 divide-x divide-y divide-border/50 overflow-hidden rounded-xl border border-border/60 bg-background/60 backdrop-blur-sm sm:grid-cols-4 sm:divide-y-0">
+              <div class="px-4 py-2.5">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{{ t('home.view_all') }}</div>
+                <div class="mt-0.5 font-mono text-lg font-bold tabular-nums text-foreground">{{ viewCounts.all }}</div>
+              </div>
+              <div class="px-4 py-2.5">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{{ t('home.view_ready_to_run') }}</div>
+                <div class="mt-0.5 font-mono text-lg font-bold tabular-nums text-primary">{{ viewCounts.ready_to_run }}</div>
+              </div>
+              <div class="px-4 py-2.5">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{{ t('home.view_ready_to_claim') }}</div>
+                <div class="mt-0.5 font-mono text-lg font-bold tabular-nums text-amber-400">{{ viewCounts.ready_to_claim }}</div>
+              </div>
+              <div class="px-4 py-2.5">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{{ t('home.view_completed') }}</div>
+                <div class="mt-0.5 font-mono text-lg font-bold tabular-nums text-emerald-400">{{ viewCounts.completed }}</div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -278,34 +289,50 @@
             </QuestGroup>
             </div>
 
-            <aside class="sticky top-0 hidden space-y-3 rounded-lg border border-border/60 bg-card/70 p-4 lg:block">
-              <div class="flex items-center justify-between border-b border-border/50 pb-2.5">
-                <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Active Runner</span>
-                <span class="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-primary">
+            <aside class="sticky top-0 hidden space-y-4 rounded-2xl border border-border/60 bg-gradient-to-b from-card/95 to-background/80 p-4 shadow-sm lg:block">
+              <div class="flex items-center justify-between border-b border-border/50 pb-3">
+                <div class="flex items-center gap-2">
+                  <span
+                    class="h-2 w-2 rounded-full"
+                    :class="questsStore.activeQuestId ? 'bg-emerald-400 animate-pulse' : 'bg-muted-foreground/40'"
+                  />
+                  <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Active Runner</span>
+                </div>
+                <span class="rounded-md border border-primary/25 bg-primary/12 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-primary">
                   {{ questsStore.gameQuestMode }}
                 </span>
               </div>
 
-              <div v-if="questsStore.activeQuestId" class="space-y-3">
-                <div>
-                  <div class="text-xs text-muted-foreground">Running Quest</div>
-                  <div class="mt-0.5 truncate text-sm font-semibold text-foreground">
-                    {{ questsStore.quests.find(q => q.id === questsStore.activeQuestId)?.config.messages.quest_name || questsStore.activeQuestId }}
-                  </div>
-                </div>
-                <div class="space-y-1.5">
-                  <div class="flex justify-between font-mono text-xs">
-                    <span class="text-muted-foreground">Progress</span>
-                    <span class="font-semibold text-primary">{{ Math.round(questsStore.activeQuestProgress) }}%</span>
-                  </div>
-                  <div class="h-2 w-full overflow-hidden rounded-full bg-secondary">
-                    <div class="h-full rounded-full bg-primary transition-all duration-300" :style="{ width: `${Math.min(100, questsStore.activeQuestProgress)}%` }" />
-                  </div>
-                  <div v-if="questsStore.activeQuestTargetDuration > 0" class="flex justify-between font-mono text-[11px] text-muted-foreground">
-                    <span>ETA</span>
-                    <span>
-                      ~{{ Math.max(0, Math.ceil((questsStore.activeQuestTargetDuration * (1 - questsStore.activeQuestProgress / 100)) / (questsStore.activeQuestType === 'video' ? questsStore.speedMultiplier : 1) / 60)) }}m left
+              <div v-if="questsStore.activeQuestId" class="space-y-4">
+                <div class="flex items-center gap-3.5">
+                  <div class="relative flex h-20 w-20 shrink-0 items-center justify-center">
+                    <svg class="h-20 w-20 -rotate-90" viewBox="0 0 88 88" aria-hidden="true">
+                      <circle cx="44" cy="44" r="36" fill="none" stroke="currentColor" stroke-width="6" class="text-secondary" />
+                      <circle
+                        cx="44"
+                        cy="44"
+                        r="36"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="6"
+                        stroke-linecap="round"
+                        class="text-primary transition-all duration-300"
+                        :stroke-dasharray="226.19"
+                        :stroke-dashoffset="226.19 * (1 - Math.min(100, Math.max(0, questsStore.activeQuestProgress)) / 100)"
+                      />
+                    </svg>
+                    <span class="absolute font-mono text-sm font-bold tabular-nums text-foreground">
+                      {{ Math.round(questsStore.activeQuestProgress) }}%
                     </span>
+                  </div>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Running Quest</div>
+                    <div class="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
+                      {{ questsStore.quests.find(q => q.id === questsStore.activeQuestId)?.config.messages.quest_name || questsStore.activeQuestId }}
+                    </div>
+                    <div v-if="questsStore.activeQuestTargetDuration > 0" class="font-mono text-[11px] text-primary">
+                      ETA ~{{ Math.max(0, Math.ceil((questsStore.activeQuestTargetDuration * (1 - questsStore.activeQuestProgress / 100)) / (questsStore.activeQuestType === 'video' ? questsStore.speedMultiplier : 1) / 60)) }}m left
+                    </div>
                   </div>
                 </div>
                 <Button variant="destructive" size="sm" class="w-full" :disabled="questsStore.stopping" @click="questsStore.requestStop()">
@@ -314,9 +341,9 @@
                 </Button>
               </div>
 
-              <div v-else class="space-y-2 py-2 text-xs text-muted-foreground">
-                <p>No quest is currently running.</p>
-                <p>Click Start on any quest row or use Batch Actions to queue multiple quests.</p>
+              <div v-else class="space-y-2 rounded-xl border border-dashed border-border/60 bg-muted/20 p-3.5 text-xs text-muted-foreground">
+                <p class="font-medium text-foreground/85">Runner Idle</p>
+                <p>Click Start on any quest card or use Batch Actions to queue multiple quests.</p>
               </div>
 
               <div class="border-t border-border/50 pt-3 text-xs">
