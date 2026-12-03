@@ -287,7 +287,7 @@ jobs:
         run: |
           $portableDir = 'build/windows-portable'
           New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
-          Copy-Item 'target/release/discord-quest-helper.exe' "$portableDir/discord-quest-helper.exe"
+          Copy-Item 'target/release/QuestRunner.exe' "$portableDir/QuestRunner.exe"
           Copy-Item "src-tauri/binaries/waybridge-$env:CDP_TARGET.exe" "$portableDir/waybridge.exe"
           Copy-Item 'scripts/windows-portable.marker' "$portableDir/portable"
       

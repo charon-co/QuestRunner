@@ -5,7 +5,7 @@
   },
   "identity": {
     "publicName": "QuestRunner",
-    "publicBinary": "discord-quest-helper",
+    "publicBinary": "QuestRunner",
     "bundleIdentifier": "com.masterain.discord-quest-helper",
     "mainBinary": "meridian",
     "bridgeBinary": "waybridge",

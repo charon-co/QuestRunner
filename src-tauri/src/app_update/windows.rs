@@ -33,7 +33,7 @@ const TRIAL_JOB: &str = "DQH_PORTABLE_TRIAL_JOB";
 const STARTUP_TIMEOUT: Duration = Duration::from_secs(45);
 const WORKER: &str = "--apply-portable-update";
 const RECOVERY_WORKER: &str = "--recover-portable-update";
-const MAIN: &str = "discord-quest-helper.exe";
+const MAIN: &str = "QuestRunner.exe";
 const BRIDGE: &str = "waybridge.exe";
 const MARKER: &str = "portable";
 const MARKER_BYTES: &[u8] = include_bytes!("../../../scripts/windows-portable.marker");
@@ -771,8 +771,10 @@ fn finish_job(stage: &Path) {
         "request.json",
         "package.zip",
         "waybridge.exe.previous",
+        "QuestRunner.exe.previous",
         "discord-quest-helper.exe.previous",
         "waybridge.exe.next",
+        "QuestRunner.exe.next",
         "discord-quest-helper.exe.next",
     ] {
         let _ = fs::remove_file(stage.join(name));
