@@ -468,7 +468,9 @@ pub async fn complete_play_activity_via_heartbeat(
                         "quest-progress",
                         polled_status.progress_percentage(seconds_needed),
                     );
-                    if polled_status.progress_seconds > initial_progress.max(0.0) || polled_status.completed {
+                    if polled_status.progress_seconds > initial_progress.max(0.0)
+                        || polled_status.completed
+                    {
                         saw_progress = true;
                     }
                     if !saw_progress

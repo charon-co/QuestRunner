@@ -2989,7 +2989,7 @@ pub async fn complete_video_quest_via_cdp(
                     anyhow::bail!(msg);
                 }
 
-        if completed || pct >= 100.0 {
+                if completed || pct >= 100.0 {
                     log(
                         LogLevel::Info,
                         LogCategory::TokenExtraction,
