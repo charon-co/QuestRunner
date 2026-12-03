@@ -350,7 +350,7 @@ test('Linux AppDir audit requires desktop integration with the neutral runtime',
   pngHeader.writeUInt32BE(64, 20);
   writeFileSync(join(iconDir, 'com.masterain.discord-quest-helper.png'), pngHeader);
   writeFileSync(join(desktopDir, 'public.desktop'), `[Desktop Entry]
-Name=Discord Quest Helper
+Name=${IDENTITY.publicName}
 Exec=meridian
 Icon=com.masterain.discord-quest-helper
 StartupWMClass=meridian
