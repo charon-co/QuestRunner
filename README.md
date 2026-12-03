@@ -4,7 +4,7 @@
 
 <h1>QuestRunner</h1>
 
-<p><strong>Automated Discord Quest &amp; Activity Workspace</strong></p>
+<p><strong>Discord Quest &amp; Activity Workspace</strong></p>
 
 <p>Manage and track Discord video, stream, game, and activity quests from a fast, cross-platform desktop workspace.</p>
 
@@ -28,14 +28,14 @@
 - **⚡ Local Session Integration**
   - **Desktop Client Bridge:** Connects to your active local Discord or Vesktop session via Chrome DevTools Protocol (CDP), keeping session credentials strictly in memory.
   - **Multi-Account Workspace:** Switch between your own configured accounts and manage quests in one place.
-- **🎯 Quest Automation & Queueing**
-  - **Video, Stream, Game & Activity Quests:** Automate progress updates, track completion in real time, and manage a batch queue.
+- **🎯 Quest Management & Queueing**
+  - **Video, Stream, Game & Activity Quests:** Manage progress updates, track completion in real time, and organize a batch queue.
   - **90s Progress Watchdog:** Automatically detects stalled sessions early instead of waiting for full timeouts.
   - **Reward Claiming:** Claim completed quest rewards individually, in batch (**Claim All**), or via optional **Auto-Claim** (opening Discord if manual verification is required).
   - **Pacing & Feedback:** Optional randomized queue delays (3–10s) and synthesized Web Audio completion chimes.
 - **🎮 Activity & Presence Simulator**
   - Launch a lightweight placeholder window (`stagecraft`) or broadcast Discord Rich Presence with configurable **Presence Elapsed Time** presets (`Now`, `30m ago`, `1h ago`, `3h ago`).
-  - Configure automated rotations with the **Idle Playlist** (play/rest intervals and selection modes).
+  - Configure scheduled rotations with the **Idle Playlist** (play/rest intervals and selection modes).
 - **🌍 Global Quests, Console & Notifications**
   - View regional quest availability, inspect live client state, configure HTTP/SOCKS5 proxies, and dispatch status alerts to **System Notifications**, **Discord**, **Telegram**, or **Custom Webhooks**.
   - Supports **16 languages** and Dark/Light themes.
