@@ -298,6 +298,18 @@ onMounted(() => {
 
       <div class="mt-4 space-y-3 border-t border-border/50 pt-4">
         <SettingRow
+          label="Auto-Enroll in Quests"
+          description="Automatically accept new eligible quests when refreshing your quest list."
+        >
+          <Switch v-model="questsStore.autoEnrollEnabled" aria-label="Auto-Enroll in Quests" />
+        </SettingRow>
+        <SettingRow
+          label="Hide Rich Presence During Quests"
+          description="Suppress Discord Playing status updates while running simulated game quests."
+        >
+          <Switch v-model="questsStore.hideActivityEnabled" aria-label="Hide Rich Presence During Quests" />
+        </SettingRow>
+        <SettingRow
           label="Auto-Claim Rewards"
           description="Automatically claim quest rewards when a quest finishes (falls back to Discord if captcha is required)."
         >

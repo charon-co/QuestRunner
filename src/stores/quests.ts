@@ -9,6 +9,7 @@ import { commandErrorMessage } from '@/utils/commandError'
 import { QuestNotifications, notificationRewardImage, estimatedCompletionAt } from '@/utils/questNotifications'
 import { dispatchNotification } from '@/api/notifications'
 import { playCompletionChime } from '@/utils/sound'
+import { shouldSkipQueuedQuest } from '@/utils/questErrorClassifier'
 
 /** Quest with optional pre-selected executable name for batch game quest processing */
 interface QueueItem extends Quest {
@@ -77,6 +78,8 @@ import { emit } from '@tauri-apps/api/event'
 const STORAGE_SPEED_KEY = 'questHelper_speedMultiplier'
 const STORAGE_SIMULATION_PATH_KEY = 'questHelper_simulationPath'
 const STORAGE_AUTO_CLAIM_KEY = 'questHelper_autoClaimEnabled'
+const STORAGE_AUTO_ENROLL_KEY = 'questHelper_autoEnrollEnabled'
+const STORAGE_HIDE_ACTIVITY_KEY = 'questHelper_hideActivityEnabled'
 const STORAGE_SOUND_CUE_KEY = 'questHelper_soundCueEnabled'
 const STORAGE_RANDOM_QUEUE_DELAY_KEY = 'questHelper_randomQueueDelayEnabled'
 
@@ -143,11 +146,19 @@ export const useQuestsStore = defineStore('quests', () => {
   const speedMultiplier = ref(initialSpeed)
 
   const autoClaimEnabled = ref(localStorage.getItem(STORAGE_AUTO_CLAIM_KEY) === 'true')
+  const autoEnrollEnabled = ref(localStorage.getItem(STORAGE_AUTO_ENROLL_KEY) === 'true')
+  const hideActivityEnabled = ref(localStorage.getItem(STORAGE_HIDE_ACTIVITY_KEY) === 'true')
   const soundCueEnabled = ref(localStorage.getItem(STORAGE_SOUND_CUE_KEY) !== 'false')
   const randomQueueDelayEnabled = ref(localStorage.getItem(STORAGE_RANDOM_QUEUE_DELAY_KEY) === 'true')
 
   watch(autoClaimEnabled, val => {
     try { localStorage.setItem(STORAGE_AUTO_CLAIM_KEY, String(val)) } catch {}
+  })
+  watch(autoEnrollEnabled, val => {
+    try { localStorage.setItem(STORAGE_AUTO_ENROLL_KEY, String(val)) } catch {}
+  })
+  watch(hideActivityEnabled, val => {
+    try { localStorage.setItem(STORAGE_HIDE_ACTIVITY_KEY, String(val)) } catch {}
   })
   watch(soundCueEnabled, val => {
     try { localStorage.setItem(STORAGE_SOUND_CUE_KEY, String(val)) } catch {}
@@ -515,6 +526,22 @@ export const useQuestsStore = defineStore('quests', () => {
         questEnrollmentBlockedUntil.value = response.quest_enrollment_blocked_until || null
         lastQuestsFetchTime.value = Date.now()
         hasLoadedQuests.value = true
+        if (!silent && autoEnrollEnabled.value && !questEnrollmentBlockedUntil.value) {
+          const now = Date.now()
+          const eligible = quests.value.filter(q =>
+            !q.user_status?.enrolled_at &&
+            !q.user_status?.completed_at &&
+            (!q.config.expires_at || Date.parse(q.config.expires_at) > now)
+          )
+          if (eligible.length > 0) {
+            void (async () => {
+              for (const q of eligible) {
+                try { await acceptQuest(q.id) } catch {}
+              }
+              await fetchQuests(true, true)
+            })()
+          }
+        }
         return true
       } catch (e) {
         if (generation === questsFetchGeneration) {
@@ -1138,10 +1165,12 @@ export const useQuestsStore = defineStore('quests', () => {
           timestamp: Date.now()
         }
 
-        try {
-          await connectToDiscordRpc(JSON.stringify(activity), 'connect')
-        } catch (e) {
-          if (canContinueStart(startEpoch)) throw e
+        if (!hideActivityEnabled.value) {
+          try {
+            await connectToDiscordRpc(JSON.stringify(activity), 'connect')
+          } catch (e) {
+            if (canContinueStart(startEpoch)) throw e
+          }
         }
         if (!canContinueStart(startEpoch)) {
           await restore(exeName)
@@ -1598,6 +1627,16 @@ export const useQuestsStore = defineStore('quests', () => {
       stopProgressSimulation()
 
       cleanupListeners()
+
+      if (isQueueRunning.value && questQueue.value.length > 0 && shouldSkipQueuedQuest(err)) {
+        const failedIdx = questQueue.value.findIndex(item => item.id === listenedQuestId)
+        if (failedIdx >= 0) questQueue.value.splice(failedIdx, 1)
+        if (questQueue.value.length > 0) {
+          scheduleNextQueuedQuest()
+        } else {
+          isQueueRunning.value = false
+        }
+      }
     }).then((unlisten) => {
       errorUnlisten = unlisten
       console.log('Quest error listener ready')
@@ -2233,6 +2272,8 @@ export const useQuestsStore = defineStore('quests', () => {
     localProgress, // Export local progress
     speedMultiplier,
     autoClaimEnabled,
+    autoEnrollEnabled,
+    hideActivityEnabled,
     soundCueEnabled,
     randomQueueDelayEnabled,
     heartbeatInterval,

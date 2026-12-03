@@ -301,6 +301,12 @@
                   <div class="h-2 w-full overflow-hidden rounded-full bg-secondary">
                     <div class="h-full rounded-full bg-primary transition-all duration-300" :style="{ width: `${Math.min(100, questsStore.activeQuestProgress)}%` }" />
                   </div>
+                  <div v-if="questsStore.activeQuestTargetDuration > 0" class="flex justify-between font-mono text-[11px] text-muted-foreground">
+                    <span>ETA</span>
+                    <span>
+                      ~{{ Math.max(0, Math.ceil((questsStore.activeQuestTargetDuration * (1 - questsStore.activeQuestProgress / 100)) / (questsStore.activeQuestType === 'video' ? questsStore.speedMultiplier : 1) / 60)) }}m left
+                    </span>
+                  </div>
                 </div>
                 <Button variant="destructive" size="sm" class="w-full" :disabled="questsStore.stopping" @click="questsStore.requestStop()">
                   <Loader2 v-if="questsStore.stopping" class="mr-2 h-3.5 w-3.5 animate-spin" />
