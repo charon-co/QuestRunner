@@ -51,7 +51,7 @@
   "plugins": {
     "updater": {
       "endpoints": ["https://api.github.com/repos/charon-co/QuestRunner/releases"],
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU1MkZDODVGRTYxNjFERDgKUldUWUhSYm1YOGd2NWZvNG0rZEtESWNuTU5yNnRqaVZTWnJMVU53Qms0Q1dXa3hLc0MxMVRYcHQK",
       "requireSignedVersion": true,
       "windows": {
         "installMode": "passive"

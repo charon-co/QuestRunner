@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - master
       - develop
     paths:
       - 'public/version.txt'
@@ -43,7 +44,7 @@ jobs:
             exit 1
           fi
 
-          if [[ "$ref" == "refs/heads/main" ]]; then
+          if [[ "$ref" == "refs/heads/main" || "$ref" == "refs/heads/master" ]]; then
             should_release=true
             [[ "$version" =~ -rc[0-9]+$ ]] && prerelease=true
           elif [[ "$ref" == "refs/heads/develop" && "$version" =~ -rc[0-9]+$ ]]; then
