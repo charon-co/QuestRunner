@@ -372,17 +372,16 @@ fn main() {
 
                         let mut buffer = surface.buffer_mut().unwrap();
 
-                        buffer.fill(0);
+                        buffer.fill(0x000B0B14);
 
-                        // Line 1: "Peace and Love :)" in white, scale 3
-                        // Line 2: "Version: {hash}" in gray, scale 2
                         draw_text_block(
                             &mut buffer,
                             width,
                             height,
                             &[
-                                ("Peace and Love :)", 0x00FFFFFF, 3),
-                                (&version_line, 0x00888888, 2),
+                                ("QUESTRUNNER // ACTIVE", 0x00A855F7, 3),
+                                ("SIMULATION ENGINE ONLINE", 0x0038BDF8, 2),
+                                (&version_line, 0x0064748B, 1),
                             ],
                         );
 
