@@ -549,7 +549,7 @@ const progressBarStyle = computed(() => {
 </script>
 
 <template>
-  <IconTooltip v-if="hasFloatingContent" :label="sidebarProgressTooltip" side="right">
+  <IconTooltip v-if="hasFloatingContent" :label="sidebarProgressTooltip" side="bottom">
     <button
       ref="triggerRef"
       type="button"

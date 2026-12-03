@@ -75,6 +75,7 @@ fn main() {
     println!("cargo:rerun-if-changed={}", launcher_path.display());
     // Re-run when the canonical version file changes (sync-version patches
     // Cargo.toml from this file before each build)
+    println!("cargo:rerun-if-changed=icons/icon.ico");
     println!("cargo:rerun-if-changed=../public/version.txt");
     println!("cargo:rerun-if-env-changed=DQH_UPDATE_PUBLIC_KEY");
 

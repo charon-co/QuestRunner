@@ -1147,7 +1147,7 @@ dependencies = [
 
 [[package]]
 name = "discord-quest-helper"
-version = "0.12.2"
+version = "1.0.0"
 dependencies = [
  "aes",
  "aes-gcm",

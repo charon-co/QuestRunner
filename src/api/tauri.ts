@@ -556,6 +556,10 @@ export async function acceptQuest(questId: string): Promise<void> {
   return await invoke('accept_quest', { questId })
 }
 
+export async function claimQuestReward(questId: string): Promise<unknown> {
+  return await invoke('claim_quest_reward', { questId })
+}
+
 // Event listeners
 export function onQuestProgress(callback: (progress: number) => void) {
   return listen<number>('quest-progress', (event) => {

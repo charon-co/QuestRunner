@@ -295,5 +295,26 @@ onMounted(() => {
           </div>
         </div>
       </AdvancedDisclosure>
+
+      <div class="mt-4 space-y-3 border-t border-border/50 pt-4">
+        <SettingRow
+          label="Auto-Claim Rewards"
+          description="Automatically claim quest rewards when a quest finishes (falls back to Discord if captcha is required)."
+        >
+          <Switch v-model="questsStore.autoClaimEnabled" aria-label="Auto-Claim Rewards" />
+        </SettingRow>
+        <SettingRow
+          label="Completion Sound Chime"
+          description="Play a gentle chime when a quest completes."
+        >
+          <Switch v-model="questsStore.soundCueEnabled" aria-label="Completion Sound Chime" />
+        </SettingRow>
+        <SettingRow
+          label="Random Queue Delay"
+          description="Wait a randomized 3–10s pause between queued quests for more natural pacing."
+        >
+          <Switch v-model="questsStore.randomQueueDelayEnabled" aria-label="Random Queue Delay" />
+        </SettingRow>
+      </div>
   </SettingsSectionCard>
 </template>

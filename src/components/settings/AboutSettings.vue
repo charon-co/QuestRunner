@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { AlertTriangle, CheckCircle2, ExternalLink, Heart, Info, Link2, XCircle } from 'lucide-vue-next'
+import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
-import { open } from '@tauri-apps/plugin-shell'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -48,14 +47,6 @@ interface LogoBubble {
 
 const logoBubbles = ref<LogoBubble[]>([])
 let bubbleId = 0
-
-async function openExternal(url: string) {
-  try {
-    await open(url)
-  } catch (error) {
-    console.error('Failed to open URL:', error)
-  }
-}
 
 function handleVersionTap() {
   if (debugModeEnabled.value) return
@@ -145,7 +136,7 @@ function removeBubble(id: number) {
             @click="handleVersionTapWithBubble"
             title="Version Info"
           >
-            Discord Quest Helper v{{ versionStore.currentVersion }}
+            QuestRunner v{{ versionStore.currentVersion }}
             <img
               v-for="bubble in logoBubbles"
               :key="bubble.id"
@@ -177,43 +168,8 @@ function removeBubble(id: number) {
 
         <p>{{ t('settings.about_desc') }}</p>
 
-        <a
-          href="https://github.com/Masterain98/discord-quest-helper"
-          @click.prevent="openExternal('https://github.com/Masterain98/discord-quest-helper')"
-          class="ui-setting flex items-center justify-between rounded-xl border px-3 py-3 transition-colors hover:bg-muted/60"
-        >
-          <span class="flex min-w-0 items-center gap-2">
-            <img src="/icons/github-mark.svg" alt="GitHub" class="h-5 w-5 shrink-0 dark:hidden" />
-            <img src="/icons/github-mark-white.svg" alt="GitHub" class="hidden h-5 w-5 shrink-0 dark:block" />
-            <span class="truncate text-primary">Masterain98/discord-quest-helper</span>
-          </span>
-          <ExternalLink class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        </a>
-
-        <div class="flex flex-wrap gap-2">
+        <div v-if="debugModeEnabled" class="flex flex-wrap gap-2">
           <Button
-            as="a"
-            href="https://github.com/sponsors/Masterain98"
-            variant="outline"
-            size="sm"
-            :class="cn('gap-1.5', settingToneClass.violet.buttonSoft)"
-            @click.prevent="openExternal('https://github.com/sponsors/Masterain98')"
-          >
-            <Heart class="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-            {{ t('settings.sponsor') }}
-          </Button>
-          <Button
-            as="a"
-            href="https://github.com/Masterain98/discord-quest-helper/issues/new/choose"
-            variant="outline"
-            size="sm"
-            :class="settingToneClass.info.buttonSoft"
-            @click.prevent="openExternal('https://github.com/Masterain98/discord-quest-helper/issues/new/choose')"
-          >
-            {{ t('settings.feedback') }}
-          </Button>
-          <Button
-            v-if="debugModeEnabled"
             variant="outline"
             size="sm"
             :class="cn('gap-1', settingToneClass.danger.buttonSoft)"
@@ -261,93 +217,6 @@ function removeBubble(id: number) {
         <SettingsStatusPanel tone="warning" :icon="AlertTriangle">
           {{ t('settings.about_warning') }}
         </SettingsStatusPanel>
-    </SettingsSectionCard>
-
-    <SettingsSectionCard
-      :title="t('settings.credits')"
-      :icon="Link2"
-      tone="info"
-      content-class="space-y-4 text-sm text-muted-foreground"
-    >
-        <div>
-          <p class="mb-2 font-medium text-foreground">{{ t('settings.credits_desc') }}</p>
-          <ul class="space-y-2">
-            <li>
-              <a href="https://github.com/markterence/discord-quest-completer" @click.prevent="openExternal('https://github.com/markterence/discord-quest-completer')" class="flex items-center justify-between rounded-lg border bg-card px-3 py-2 text-sm transition-colors hover:bg-muted/50">
-                <span class="flex min-w-0 items-center gap-2">
-                  <img src="/icons/github-mark.svg" alt="GitHub" class="h-4 w-4 shrink-0 dark:hidden" />
-                  <img src="/icons/github-mark-white.svg" alt="GitHub" class="hidden h-4 w-4 shrink-0 dark:block" />
-                  <span class="truncate">markterence/discord-quest-completer</span>
-                </span>
-                <ExternalLink class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/power0matin/discord-quest-auto-completer" @click.prevent="openExternal('https://github.com/power0matin/discord-quest-auto-completer')" class="flex items-center justify-between rounded-lg border bg-card px-3 py-2 text-sm transition-colors hover:bg-muted/50">
-                <span class="flex min-w-0 items-center gap-2">
-                  <img src="/icons/github-mark.svg" alt="GitHub" class="h-4 w-4 shrink-0 dark:hidden" />
-                  <img src="/icons/github-mark-white.svg" alt="GitHub" class="hidden h-4 w-4 shrink-0 dark:block" />
-                  <span class="truncate">power0matin/discord-quest-auto-completer</span>
-                </span>
-                <ExternalLink class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-              </a>
-            </li>
-            <li>
-              <a href="https://github.com/taisrisk/Discord-Quest-Helper" @click.prevent="openExternal('https://github.com/taisrisk/Discord-Quest-Helper')" class="flex items-center justify-between rounded-lg border bg-card px-3 py-2 text-sm transition-colors hover:bg-muted/50">
-                <span class="flex min-w-0 items-center gap-2">
-                  <img src="/icons/github-mark.svg" alt="GitHub" class="h-4 w-4 shrink-0 dark:hidden" />
-                  <img src="/icons/github-mark-white.svg" alt="GitHub" class="hidden h-4 w-4 shrink-0 dark:block" />
-                  <span class="truncate">taisrisk/Discord-Quest-Helper</span>
-                </span>
-                <ExternalLink class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-              </a>
-            </li>
-            <li>
-              <a href="https://gist.github.com/aamiaa/204cd9d42013ded9faf646fae7f89fbb" @click.prevent="openExternal('https://gist.github.com/aamiaa/204cd9d42013ded9faf646fae7f89fbb')" class="flex items-center justify-between rounded-lg border bg-card px-3 py-2 text-sm transition-colors hover:bg-muted/50">
-                <span class="flex min-w-0 items-center gap-2">
-                  <img src="/icons/github-mark.svg" alt="GitHub" class="h-4 w-4 shrink-0 dark:hidden" />
-                  <img src="/icons/github-mark-white.svg" alt="GitHub" class="hidden h-4 w-4 shrink-0 dark:block" />
-                  <span class="truncate">aamiaa/CompleteDiscordQuest.md</span>
-                </span>
-                <ExternalLink class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-              </a>
-            </li>
-            <li>
-              <a href="https://docs.discord.food/" @click.prevent="openExternal('https://docs.discord.food/')" class="flex items-center justify-between rounded-lg border bg-card px-3 py-2 text-sm transition-colors hover:bg-muted/50">
-                <span class="flex min-w-0 items-center gap-2">
-                  <img src="/icons/discord-food-docs.png" alt="docs.discord.food" class="h-4 w-4 shrink-0 rounded-sm" />
-                  <span class="truncate">docs.discord.food</span>
-                </span>
-                <ExternalLink class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <p class="mb-1 font-medium text-foreground">{{ t('settings.tech_stack') }}</p>
-          <div class="flex flex-wrap gap-2">
-            <Button as="a" href="https://v2.tauri.app/" variant="outline" size="sm" class="gap-1.5" @click.prevent="openExternal('https://v2.tauri.app/')">
-              <img src="/icons/tech/tauri.svg" alt="" class="h-4 w-4 object-contain" aria-hidden="true" />
-              Tauri
-            </Button>
-            <Button as="a" href="https://vuejs.org/" variant="outline" size="sm" class="gap-1.5" @click.prevent="openExternal('https://vuejs.org/')">
-              <img src="/icons/tech/vue.svg" alt="" class="h-4 w-4 object-contain" aria-hidden="true" />
-              Vue 3
-            </Button>
-            <Button as="a" href="https://www.shadcn-vue.com/" variant="outline" size="sm" class="gap-1.5" @click.prevent="openExternal('https://www.shadcn-vue.com/')">
-              <img src="/icons/tech/shadcn.svg" alt="" class="h-4 w-4 object-contain dark:invert" aria-hidden="true" />
-              shadcn-vue
-            </Button>
-            <Button as="a" href="https://tailwindcss.com/" variant="outline" size="sm" class="gap-1.5" @click.prevent="openExternal('https://tailwindcss.com/')">
-              <img src="/icons/tech/tailwindcss.svg" alt="" class="h-4 w-4 object-contain" aria-hidden="true" />
-              TailwindCSS
-            </Button>
-            <Button as="a" href="https://vue-i18n.intlify.dev/" variant="outline" size="sm" class="gap-1.5" @click.prevent="openExternal('https://vue-i18n.intlify.dev/')">
-              <img src="/icons/tech/vue-i18n.svg" alt="" class="h-4 w-4 object-contain" aria-hidden="true" />
-              vue-i18n
-            </Button>
-          </div>
-        </div>
     </SettingsSectionCard>
   </div>
 </template>

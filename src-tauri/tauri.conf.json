@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2.0.0",
-  "productName": "Discord Quest Helper",
+  "productName": "QuestRunner",
   "mainBinaryName": "discord-quest-helper",
-  "version": "0.12.2",
+  "version": "1.0.0",
   "identifier": "com.masterain.discord-quest-helper",
   "build": {
     "beforeDevCommand": "pnpm run dev",
@@ -15,7 +15,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "Discord Quest Helper",
+        "title": "QuestRunner",
         "width": 1200,
         "height": 800,
         "minWidth": 800,
@@ -50,7 +50,7 @@
   },
   "plugins": {
     "updater": {
-      "endpoints": ["https://api.github.com/repos/Masterain98/discord-quest-helper/releases"],
+      "endpoints": ["https://api.github.com/repos/charon-co/QuestRunner/releases"],
       "pubkey": "",
       "requireSignedVersion": true,
       "windows": {

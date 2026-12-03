@@ -1212,6 +1212,40 @@ impl DiscordApiClient {
         );
     }
 
+    /// Claim reward for a completed quest
+    pub async fn claim_quest_reward(&self, quest_id: &str) -> Result<serde_json::Value> {
+        let url = format!("{}/quests/{}/claim-reward", DISCORD_API_BASE, quest_id);
+        let payload = serde_json::json!({
+            "platform": 0,
+            "location": 11,
+            "is_targeted": false,
+            "metadata_raw": null,
+            "metadata_sealed": null,
+            "traffic_metadata_raw": null,
+            "traffic_metadata_sealed": null
+        });
+
+        let response = self
+            .request(Method::POST, &url)
+            .await?
+            .json(&payload)
+            .send_reconnecting(self)
+            .await
+            .context("Failed to claim quest reward")?;
+
+        if !response.status().is_success() {
+            let status = response.status();
+            let body = response.text().await.unwrap_or_default();
+            if body.contains("captcha") {
+                anyhow::bail!("captcha_required: {} - {}", status, body);
+            }
+            anyhow::bail!("Failed to claim quest reward: {} - {}", status, body);
+        }
+
+        let body: serde_json::Value = response.json().await.unwrap_or_default();
+        Ok(body)
+    }
+
     /// Fetch the complete games and non-games catalog; partial results are not cached.
     pub async fn fetch_detectable_games(&self) -> Result<Vec<DetectableGame>> {
         let games_url = format!("{}/applications/detectable", DISCORD_API_BASE);

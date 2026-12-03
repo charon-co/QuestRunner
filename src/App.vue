@@ -285,7 +285,7 @@ watch(
         <DiscordCdpExitDialog />
         <TitleBar :brand-visible="!immersiveGameIdle" />
         <div class="app-layout" :class="{ 'app-layout-immersive': immersiveGameIdle }">
-          <aside v-show="!immersiveGameIdle" class="app-icon-rail">
+          <header v-show="!immersiveGameIdle" class="app-icon-rail">
             <AppNavigation :current="currentTab" :debug-enabled="debugModeEnabled" :console-enabled="consoleAvailable" :suspended="immersiveGameIdle" @navigate="currentTab = $event">
               <AppRailSequence class="app-rail-tools" role="group" :aria-label="t('sidebar.utilities')">
                 <div v-if="authStore.user && (questsStore.activeQuestId || questsStore.questQueue.length || questsStore.error)" key="quest-progress" class="app-rail-sequence-item">
@@ -301,7 +301,7 @@ watch(
                 </AppRailSequence>
                 <span v-if="authStore.user" key="utility-divider" class="app-rail-divider" aria-hidden="true" />
                 <div key="display-actions" class="app-rail-display-actions app-rail-sequence-item">
-                  <IconTooltip :label="themeLabel" :disabled="immersiveGameIdle">
+                  <IconTooltip :label="themeLabel" side="bottom" :disabled="immersiveGameIdle">
                     <button type="button" class="app-rail-button rail-tool-button" :aria-label="themeLabel" :aria-pressed="isDark" @click="toggleTheme">
                       <AppRailSequence tag="span" class="rail-theme-icon-sequence">
                         <Moon v-if="isDark" key="moon" class="h-4 w-4" aria-hidden="true" />
@@ -309,7 +309,7 @@ watch(
                       </AppRailSequence>
                     </button>
                   </IconTooltip>
-                  <IconMenu :label="languageLabel" side="right" :suspended="immersiveGameIdle" content-class="rail-language-menu">
+                  <IconMenu :label="languageLabel" side="bottom" :suspended="immersiveGameIdle" content-class="rail-language-menu">
                     <template #trigger>
                       <button type="button" class="app-rail-button rail-tool-button rail-language-trigger" :aria-label="languageLabel">
                         <Languages class="h-4 w-4" aria-hidden="true" />
@@ -334,16 +334,17 @@ watch(
                 <AccountMenu compact :suspended="immersiveGameIdle" @logout="authStore.logout" @farm="openGameIdle" />
               </div>
               <div v-else key="login" class="app-rail-sequence-item">
-                <IconTooltip :label="t('auth.login')" :disabled="immersiveGameIdle">
+                <IconTooltip :label="t('auth.login')" side="bottom" :disabled="immersiveGameIdle">
                   <button type="button" class="app-rail-button" :aria-label="t('auth.login')" @click="currentTab = 'home'">
                     <LogIn class="h-4 w-4" :stroke-width="1.7" aria-hidden="true" />
                   </button>
                 </IconTooltip>
               </div>
             </AppRailSequence>
-          </aside>
+          </header>
 
-          <aside v-if="wide && expanded && currentTab === 'settings' && !immersiveGameIdle" id="settings-navigation-panel" class="app-settings-panel">
+          <div class="app-main-row">
+            <aside v-if="wide && expanded && currentTab === 'settings' && !immersiveGameIdle" id="settings-navigation-panel" class="app-settings-panel">
             <div class="flex h-12 shrink-0 items-center border-b border-border/50 px-5 text-sm font-semibold">{{ t('settings.title') }}</div>
             <div class="min-h-0 flex-1 overflow-y-auto py-2">
               <SettingsNav v-model:query="settingsQuery" :results="settingsResults" :selected="selectedSection" @update:selected="selectSettingsSection" @select-result="selectSettingsResult" />
@@ -384,6 +385,7 @@ watch(
               </div>
             </main>
           </section>
+          </div>
         </div>
         <Toaster />
         <QuestStopDialog />

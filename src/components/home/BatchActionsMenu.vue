@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Check, Gamepad2, ListChecks, MonitorPlay } from 'lucide-vue-next'
+import { Check, Gamepad2, Gift, ListChecks, MonitorPlay } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
 
@@ -11,6 +11,7 @@ const props = defineProps<{
   completeAllCount: number
   videoCount: number
   gameCount: number
+  claimCount?: number
   disabled?: boolean
 }>()
 
@@ -19,13 +20,15 @@ const emit = defineEmits<{
   completeAll: []
   completeVideo: []
   completeGame: []
+  claimAll: []
 }>()
 
 const hasActions = computed(() =>
   props.acceptCount > 0 ||
   props.completeAllCount > 0 ||
   props.videoCount > 0 ||
-  props.gameCount > 0
+  props.gameCount > 0 ||
+  (props.claimCount ?? 0) > 0
 )
 </script>
 
@@ -82,6 +85,17 @@ const hasActions = computed(() =>
         <Gamepad2 class="h-4 w-4" />
         <span class="min-w-0 truncate">{{ t('home.complete_all_game') }}</span>
         <span class="shrink-0 tabular-nums opacity-70">{{ gameCount }}</span>
+      </Button>
+      <Button
+        v-if="(claimCount ?? 0) > 0"
+        size="sm"
+        class="min-w-0 max-w-full gap-2 bg-green-600 text-white hover:bg-green-700"
+        :disabled="disabled"
+        @click="emit('claimAll')"
+      >
+        <Gift class="h-4 w-4" />
+        <span class="min-w-0 truncate">Claim All</span>
+        <span class="shrink-0 tabular-nums opacity-80">{{ claimCount }}</span>
       </Button>
     </div>
   </div>

@@ -238,22 +238,135 @@ const activeTimeText = computed(() => {
       aria-hidden="true"
     />
     <Card
+      v-if="density === 'compact'"
       :aria-busy="busy || undefined"
       :class="[
-        'quest-card-surface relative z-10 mb-0 overflow-hidden border-border/50 transition-all duration-200 hover:border-primary/25',
-        (busy || isActiveQuest) && 'border-primary/50',
+        'quest-card-surface relative z-10 mb-0 overflow-hidden rounded-lg border-border/60 border-l-2 border-l-primary/35 transition-colors duration-150 hover:border-primary/35 hover:border-l-primary',
+        (busy || isActiveQuest) && 'border-primary/70 border-l-primary bg-primary/[0.03]',
       ]"
     >
-    <!-- Quest Banner/Hero Image -->
+      <div class="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex min-w-0 flex-1 items-center gap-3">
+          <img
+            v-if="quest.config.application?.icon"
+            :src="networkMediaUrl(`https://cdn.discordapp.com/app-icons/${quest.config.application.id}/${quest.config.application.icon}.png?size=64`)"
+            :alt="quest.config.application?.name"
+            class="h-10 w-10 shrink-0 rounded-md border border-border/50"
+          />
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge
+                variant="outline"
+                :class="[
+                  'h-5 px-1.5 text-[10px]',
+                  questType === 'video' && 'border-sky-400/50 bg-sky-500/10 text-sky-400',
+                  questType === 'stream' && 'border-violet-400/50 bg-violet-500/10 text-violet-400',
+                  questType === 'activity' && !isCloudGameActivity && 'border-amber-400/50 bg-amber-500/10 text-amber-400',
+                  isCloudGameActivity && 'border-violet-400/50 bg-violet-500/10 text-violet-400',
+                ]"
+              >
+                <MonitorPlay v-if="questType === 'video'" class="mr-1 h-2.5 w-2.5" />
+                <Gamepad2 v-else-if="questType === 'stream'" class="mr-1 h-2.5 w-2.5" />
+                <Cloud v-else-if="isCloudGameActivity" class="mr-1 h-2.5 w-2.5" />
+                <Activity v-else class="mr-1 h-2.5 w-2.5" />
+                {{ questTypeLabel }}
+              </Badge>
+              <span class="truncate text-sm font-semibold text-foreground">
+                {{ quest.config.messages.quest_name }}
+              </span>
+              <span v-if="quest.config.messages.game_title" class="truncate text-xs text-muted-foreground">
+                · {{ quest.config.messages.game_title }}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              <div v-if="compactRewardViews.length > 0" class="flex items-center gap-1.5">
+                <div
+                  v-for="reward in compactRewardViews.slice(0, 2)"
+                  :key="rewardKey(reward)"
+                  class="flex h-5 w-5 items-center justify-center overflow-hidden rounded border border-border/60 bg-muted"
+                >
+                  <video
+                    v-if="reward.asset && reward.asset.endsWith('.mp4')"
+                    :src="networkMediaUrl(`https://cdn.discordapp.com/${reward.asset}`)"
+                    class="h-full w-full object-contain"
+                    preload="metadata"
+                    loop
+                    muted
+                    playsinline
+                    @mouseenter="($event.currentTarget as HTMLVideoElement)?.play().catch(() => {})"
+                    @mouseleave="($event.currentTarget as HTMLVideoElement)?.pause()"
+                  />
+                  <img
+                    v-else-if="reward.asset"
+                    :src="networkMediaUrl(`https://cdn.discordapp.com/${reward.asset}`)"
+                    :alt="reward.name"
+                    class="h-full w-full object-contain"
+                  />
+                  <img
+                    v-else-if="reward.icon === 'orbs'"
+                    src="/icons/orbs.png"
+                    :alt="reward.name"
+                    class="h-4 w-4 object-contain"
+                  />
+                  <Gift v-else class="h-3.5 w-3.5 text-pink-400" />
+                </div>
+                <span class="max-w-[180px] truncate">{{ rewardSummary }}</span>
+              </div>
+              <span class="flex items-center gap-1">
+                <Clock class="h-3 w-3" />
+                {{ formatExpirySummary(quest.config.expires_at) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-3 sm:gap-4">
+          <div class="w-28 space-y-1 sm:w-36">
+            <div class="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+              <span>{{ Math.round(progress) }}%</span>
+              <span v-if="isActiveQuest" class="text-primary">{{ activeTimeText }}</span>
+              <span v-else-if="targetDuration">{{ formatDuration(targetDuration) }}</span>
+            </div>
+            <div class="relative h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                class="h-full rounded-full transition-all duration-300"
+                :class="!isActiveQuest && 'bg-primary'"
+                :style="isActiveQuest ? progressBarStyle : { width: `${progress}%` }"
+              />
+            </div>
+          </div>
+
+          <Badge :key="statusLabel" variant="outline" :class="['hidden whitespace-nowrap md:inline-flex', statusClass]">
+            {{ statusLabel }}
+          </Badge>
+
+          <div class="flex shrink-0 items-center">
+            <slot name="actions"></slot>
+          </div>
+        </div>
+      </div>
+      <QuestDeveloperDetails v-if="showDeveloperDetails" :quest="quest" class="border-t border-border/50 px-3.5 py-2" />
+    </Card>
+
+    <Card
+      v-else
+      :aria-busy="busy || undefined"
+      :class="[
+        'quest-card-surface relative z-10 mb-0 overflow-hidden rounded-lg border-border/50 border-l-2 border-l-primary/30 transition-colors duration-150 hover:border-primary/30 hover:border-l-primary',
+        (busy || isActiveQuest) && 'border-primary/60 border-l-primary',
+      ]"
+    >
+    <!-- Quest Banner/Hero Image (comfortable density only) -->
     <div
       v-if="heroImageUrl"
-      :class="density === 'compact' ? 'relative h-16 bg-cover bg-center sm:h-20' : 'relative h-24 bg-cover bg-center'"
+      class="relative h-24 bg-cover bg-center"
       :style="{ backgroundImage: `url(${JSON.stringify(networkMediaUrl(heroImageUrl))})` }"
     >
       <div class="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
     </div>
     
-    <CardHeader :class="density === 'compact' ? 'pb-2' : 'pb-3'">
+    <CardHeader class="pb-3">
       <div class="flex min-w-0 flex-wrap justify-between items-start gap-2 sm:flex-nowrap sm:gap-4">
         <div class="flex min-w-0 w-full flex-1 gap-3 items-start sm:w-auto">
           <!-- Application Icon -->
@@ -261,7 +374,7 @@ const activeTimeText = computed(() => {
             v-if="quest.config.application?.icon"
             :src="networkMediaUrl(`https://cdn.discordapp.com/app-icons/${quest.config.application.id}/${quest.config.application.icon}.png?size=64`)"
             :alt="quest.config.application?.name"
-            :class="density === 'compact' ? 'w-10 h-10 rounded-md flex-shrink-0' : 'w-12 h-12 rounded-lg flex-shrink-0'"
+            class="w-12 h-12 rounded-lg flex-shrink-0"
           />
           <div class="min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-2">
@@ -282,19 +395,11 @@ const activeTimeText = computed(() => {
                  {{ questTypeLabel }}
               </Badge>
             </div>
-            <CardTitle :class="density === 'compact' ? 'truncate text-base text-primary sm:text-lg' : 'text-xl text-primary'">
-              <template v-if="density === 'compact'">
-                {{ quest.config.messages.quest_name }}
-                <span v-if="quest.config.messages.game_title" class="font-normal text-muted-foreground">
-                  · {{ quest.config.messages.game_title }}
-                </span>
-              </template>
-              <template v-else>
-                {{ quest.config.messages.quest_name }}
-              </template>
+            <CardTitle class="text-xl text-primary">
+              {{ quest.config.messages.quest_name }}
             </CardTitle>
-            <CardDescription v-if="density !== 'compact'" class="truncate">{{ quest.config.messages.game_title }}</CardDescription>
-            <QuestTaskBadges v-if="density !== 'compact'" :quest="quest" />
+            <CardDescription class="truncate">{{ quest.config.messages.game_title }}</CardDescription>
+            <QuestTaskBadges :quest="quest" />
           </div>
         </div>
         <Transition name="quest-status" mode="out-in">
@@ -305,48 +410,7 @@ const activeTimeText = computed(() => {
       </div>
     </CardHeader>
     
-    <CardContent :class="density === 'compact' ? 'grid gap-3' : 'grid gap-4'">
-      <div v-if="density === 'compact'" class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex min-w-0 items-center gap-2">
-          <div v-if="compactRewardViews.length > 0" class="flex shrink-0 -space-x-1">
-            <div
-              v-for="reward in compactRewardViews"
-              :key="rewardKey(reward)"
-              class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-md border bg-muted"
-            >
-              <video
-                v-if="reward.asset && reward.asset.endsWith('.mp4')"
-                :src="networkMediaUrl(`https://cdn.discordapp.com/${reward.asset}`)"
-                class="h-full w-full object-contain"
-                autoplay
-                loop
-                muted
-                playsinline
-              />
-              <img
-                v-else-if="reward.asset"
-                :src="networkMediaUrl(`https://cdn.discordapp.com/${reward.asset}`)"
-                :alt="reward.name"
-                class="h-full w-full object-contain"
-              />
-              <img
-                v-else-if="reward.icon === 'orbs'"
-                src="/icons/orbs.png"
-                :alt="reward.name"
-                class="h-7 w-7 object-contain"
-              />
-              <Gift v-else class="h-5 w-5 text-pink-400" />
-            </div>
-          </div>
-          <span class="min-w-0 truncate text-xs text-muted-foreground">
-            {{ rewardSummary }}
-          </span>
-        </div>
-        <span class="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-          <Clock class="h-3 w-3" />
-          {{ formatExpirySummary(quest.config.expires_at) }}
-        </span>
-      </div>
+    <CardContent class="grid gap-4">
 
       <div class="space-y-2">
         <div class="flex justify-between text-sm">
@@ -384,7 +448,7 @@ const activeTimeText = computed(() => {
       </div>
       
       <!-- In-Game Rewards (with images) -->
-      <div v-if="density !== 'compact' && inGameRewards.length > 0" class="space-y-2">
+      <div v-if="inGameRewards.length > 0" class="space-y-2">
         <p class="text-xs text-muted-foreground font-medium">{{ t('quest.in_game_rewards') }}</p>
         <div 
           v-for="reward in inGameRewards" 
@@ -396,10 +460,12 @@ const activeTimeText = computed(() => {
             v-if="reward.asset?.endsWith('.mp4')"
             :src="networkMediaUrl(`https://cdn.discordapp.com/${reward.asset}`)"
             class="w-14 h-14 object-contain rounded-md flex-shrink-0"
-            autoplay
+            preload="metadata"
             loop
             muted
             playsinline
+            @mouseenter="($event.currentTarget as HTMLVideoElement)?.play().catch(() => {})"
+            @mouseleave="($event.currentTarget as HTMLVideoElement)?.pause()"
           />
           <!-- Image asset -->
           <img 
@@ -413,7 +479,7 @@ const activeTimeText = computed(() => {
       </div>
       
       <!-- Discord Rewards (decorations, orbs etc) -->
-      <div v-if="density !== 'compact' && discordRewards.length > 0" class="space-y-2">
+      <div v-if="discordRewards.length > 0" class="space-y-2">
         <p class="text-xs text-muted-foreground font-medium">{{ t('quest.discord_rewards') }}</p>
         <div 
           v-for="reward in discordRewards" 
@@ -425,10 +491,12 @@ const activeTimeText = computed(() => {
             v-if="reward.asset && reward.asset.endsWith('.mp4')"
             :src="networkMediaUrl(`https://cdn.discordapp.com/${reward.asset}`)"
             class="w-14 h-14 object-contain rounded-md flex-shrink-0"
-            autoplay
+            preload="metadata"
             loop
             muted
             playsinline
+            @mouseenter="($event.currentTarget as HTMLVideoElement)?.play().catch(() => {})"
+            @mouseleave="($event.currentTarget as HTMLVideoElement)?.pause()"
           />
           <!-- Image asset -->
           <img 
@@ -460,7 +528,7 @@ const activeTimeText = computed(() => {
         </div>
       </div>
       
-      <div v-if="density !== 'compact'" class="grid grid-cols-2 gap-4 text-xs text-muted-foreground">
+      <div class="grid grid-cols-2 gap-4 text-xs text-muted-foreground">
         <div class="flex items-center gap-1">
           <Clock class="w-3 h-3" />
           {{ t('quest.expires') }}: {{ quest.config.expires_at ? formatDate(quest.config.expires_at) : t('quest.na') }}
@@ -499,71 +567,25 @@ const activeTimeText = computed(() => {
   }
 }
 
-@property --quest-glow-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes quest-card-glow-cycle {
-  from { --quest-glow-angle: 0deg; }
-  to { --quest-glow-angle: 360deg; }
-}
-
 .quest-card-shell {
   position: relative;
-  isolation: isolate;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
 }
 
 .quest-card-surface {
-  box-shadow:
-    0 8px 22px -19px hsl(var(--foreground) / 0.52),
-    inset 0 1px 0 hsl(var(--foreground) / 0.025);
+  box-shadow: none;
 }
 
 .quest-card-shell:hover .quest-card-surface {
-  transform: translateY(-2px);
-  box-shadow:
-    0 14px 30px -21px hsl(var(--primary) / 0.38),
-    inset 0 1px 0 hsl(var(--foreground) / 0.035);
+  box-shadow: none;
 }
 
 .quest-card-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+  display: none;
 }
 
-.quest-card-glow::before {
-  position: absolute;
-  inset: -6px;
-  border-radius: calc(0.5rem + 6px);
-  background: conic-gradient(
-    from var(--quest-glow-angle, 0deg),
-    #38bdf8 0deg,
-    #818cf8 90deg,
-    #e879f9 180deg,
-    #fb923c 270deg,
-    #38bdf8 360deg
-  );
-  content: '';
-  filter: blur(18px) hue-rotate(10deg);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  animation: none;
-}
-
-.quest-card-shell--active .quest-card-glow::before {
-  opacity: 0.72;
-  animation: quest-card-glow-cycle 4s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .quest-card-shell--active .quest-card-glow::before {
-    animation: none;
-    opacity: 0.72;
-  }
+.quest-card-shell--active .quest-card-surface {
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.5);
 }
 </style>
 

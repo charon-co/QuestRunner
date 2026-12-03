@@ -60,8 +60,8 @@ async function handleDragStart(e: MouseEvent) {
         <img src="/icons/logo.png" alt="" class="h-9 w-9 rounded-[11px] pointer-events-none" />
       </span>
       <span class="app-titlebar-app-name">
-        <span class="font-medium">Discord Quest Helper</span>
-        <span class="opacity-70">v{{ versionStore.currentVersion }}</span>
+        <span class="font-semibold tracking-tight text-foreground">QuestRunner</span>
+        <span class="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">v{{ versionStore.currentVersion }}</span>
       </span>
     </div>
 

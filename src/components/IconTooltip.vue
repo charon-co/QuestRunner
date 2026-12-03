@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger } from 'radix-vue'
 import { ref, watch } from 'vue'
-const props = withDefaults(defineProps<{ label: string; side?: 'top' | 'right' | 'bottom' | 'left'; disabled?: boolean }>(), { side: 'right', disabled: false })
+const props = withDefaults(defineProps<{ label: string; side?: 'top' | 'right' | 'bottom' | 'left'; disabled?: boolean }>(), { side: 'bottom', disabled: false })
 const tooltipOpen = ref(false)
 watch(() => props.disabled, disabled => { if (disabled) tooltipOpen.value = false })
 </script>

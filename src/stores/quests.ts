@@ -8,6 +8,7 @@ import { resolveSimulationExecutable } from '@/utils/executables'
 import { commandErrorMessage } from '@/utils/commandError'
 import { QuestNotifications, notificationRewardImage, estimatedCompletionAt } from '@/utils/questNotifications'
 import { dispatchNotification } from '@/api/notifications'
+import { playCompletionChime } from '@/utils/sound'
 
 /** Quest with optional pre-selected executable name for batch game quest processing */
 interface QueueItem extends Quest {
@@ -55,6 +56,7 @@ import {
   fetchDetectableGames,
   connectToDiscordRpc,
   acceptQuest,
+  claimQuestReward,
   startGameHeartbeatQuest,
   isBackgroundQuestRunning,
   startPlayActivityQuest,
@@ -74,6 +76,9 @@ import { emit } from '@tauri-apps/api/event'
 // localStorage keys
 const STORAGE_SPEED_KEY = 'questHelper_speedMultiplier'
 const STORAGE_SIMULATION_PATH_KEY = 'questHelper_simulationPath'
+const STORAGE_AUTO_CLAIM_KEY = 'questHelper_autoClaimEnabled'
+const STORAGE_SOUND_CUE_KEY = 'questHelper_soundCueEnabled'
+const STORAGE_RANDOM_QUEUE_DELAY_KEY = 'questHelper_randomQueueDelayEnabled'
 
 export const useQuestsStore = defineStore('quests', () => {
   const notifications = new QuestNotifications(event => {
@@ -136,6 +141,20 @@ export const useQuestsStore = defineStore('quests', () => {
     initialSpeed = 1.0
   }
   const speedMultiplier = ref(initialSpeed)
+
+  const autoClaimEnabled = ref(localStorage.getItem(STORAGE_AUTO_CLAIM_KEY) === 'true')
+  const soundCueEnabled = ref(localStorage.getItem(STORAGE_SOUND_CUE_KEY) !== 'false')
+  const randomQueueDelayEnabled = ref(localStorage.getItem(STORAGE_RANDOM_QUEUE_DELAY_KEY) === 'true')
+
+  watch(autoClaimEnabled, val => {
+    try { localStorage.setItem(STORAGE_AUTO_CLAIM_KEY, String(val)) } catch {}
+  })
+  watch(soundCueEnabled, val => {
+    try { localStorage.setItem(STORAGE_SOUND_CUE_KEY, String(val)) } catch {}
+  })
+  watch(randomQueueDelayEnabled, val => {
+    try { localStorage.setItem(STORAGE_RANDOM_QUEUE_DELAY_KEY, String(val)) } catch {}
+  })
 
   // Heartbeat interval (seconds) - for Video quests API heartbeat requests
   const STORAGE_INTERVAL_KEY = 'questHelper_heartbeatInterval'
@@ -706,6 +725,10 @@ export const useQuestsStore = defineStore('quests', () => {
     stopProgressSimulation()
     completingQuestId.value = null
 
+    if (soundCueEnabled.value) playCompletionChime()
+    if (autoClaimEnabled.value) {
+      void claimQuestReward(questId).then(() => fetchQuests(true, true)).catch(() => undefined)
+    }
     void fetchQuests(true, true)
     cleanupListeners()
     stopPolling()
@@ -741,6 +764,10 @@ export const useQuestsStore = defineStore('quests', () => {
     cleanupListeners()
     stopPolling()
     completingQuestId.value = null
+    if (soundCueEnabled.value) playCompletionChime()
+    if (autoClaimEnabled.value) {
+      void claimQuestReward(questId).then(() => fetchQuests(true, true)).catch(() => undefined)
+    }
     void fetchQuests(true, true)
     if (isQueueRunning.value) scheduleNextQueuedQuest()
   }
@@ -1659,10 +1686,13 @@ export const useQuestsStore = defineStore('quests', () => {
 
   function scheduleNextQueuedQuest() {
     cancelQueueAdvance()
+    const delayMs = randomQueueDelayEnabled.value
+      ? 3000 + Math.floor(Math.random() * 7001)
+      : 2000
     queueAdvanceTimer = setTimeout(() => {
       queueAdvanceTimer = null
       if (isQueueRunning.value) void processQueue()
-    }, 2000)
+    }, delayMs)
   }
 
   function requestStop() {
@@ -2202,6 +2232,9 @@ export const useQuestsStore = defineStore('quests', () => {
     activeQuestTargetDuration,
     localProgress, // Export local progress
     speedMultiplier,
+    autoClaimEnabled,
+    soundCueEnabled,
+    randomQueueDelayEnabled,
     heartbeatInterval,
     gamePollingInterval,
     gameQuestMode,

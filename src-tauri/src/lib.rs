@@ -1823,6 +1823,25 @@ async fn accept_quest(
 }
 
 #[tauri::command]
+async fn claim_quest_reward(
+    quest_id: String,
+    state: State<'_, AppState>,
+) -> Result<serde_json::Value, String> {
+    let client = {
+        let guard = state.client.lock().unwrap();
+        guard
+            .as_ref()
+            .ok_or_else(|| "Not logged in".to_string())?
+            .clone()
+    };
+
+    client
+        .claim_quest_reward(&quest_id)
+        .await
+        .map_err(|e| format!("Failed to claim quest reward: {:#}", e))
+}
+
+#[tauri::command]
 async fn get_virtual_currency_balance(
     state: State<'_, AppState>,
 ) -> Result<serde_json::Value, String> {
@@ -2508,6 +2527,7 @@ pub fn run() {
             stop_all_game_simulations,
             fetch_detectable_games,
             accept_quest,
+            claim_quest_reward,
             get_virtual_currency_balance,
             get_virtual_currency_total_redeemed,
             get_billing_subscriptions,

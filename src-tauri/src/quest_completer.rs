@@ -10,6 +10,18 @@ use crate::models::PlayActivityHeartbeatStatus;
 const PLAY_ACTIVITY_RETRY_DELAY_SECS: u64 = 5;
 const PLAY_ACTIVITY_MAX_CONSECUTIVE_ERRORS: u32 = 3;
 const PLAY_ACTIVITY_TIMEOUT_GRACE_SECS: u64 = 300;
+pub(crate) const HEARTBEAT_WATCHDOG_SECS: u64 = 90;
+
+pub(crate) fn heartbeat_watchdog_tripped(
+    initial_progress: f64,
+    current_progress: f64,
+    completed: bool,
+    elapsed: Duration,
+) -> bool {
+    !completed
+        && current_progress <= initial_progress.max(0.0)
+        && elapsed >= Duration::from_secs(HEARTBEAT_WATCHDOG_SECS)
+}
 
 async fn confirm_play_activity_via_api(
     client: &DiscordApiClient,
@@ -319,6 +331,8 @@ pub async fn complete_play_activity_via_heartbeat(
         .ceil() as u64;
     let max_duration =
         Duration::from_secs(remaining_seconds.saturating_add(PLAY_ACTIVITY_TIMEOUT_GRACE_SECS));
+    let started_at = Instant::now();
+    let mut saw_progress = false;
     let timeout_at = Instant::now() + max_duration;
     let heartbeat_interval = Duration::from_secs(heartbeat_interval_secs);
     let progress_polling_interval = Duration::from_secs(progress_polling_interval_secs);
@@ -389,6 +403,28 @@ pub async fn complete_play_activity_via_heartbeat(
             }
         };
 
+        if status.progress_seconds > initial_progress.max(0.0) || status.completed {
+            saw_progress = true;
+        }
+        if !saw_progress
+            && heartbeat_watchdog_tripped(
+                initial_progress,
+                status.progress_seconds,
+                status.completed,
+                started_at.elapsed(),
+            )
+        {
+            let _ = client
+                .send_play_activity_heartbeat(&quest_id, None, true)
+                .await;
+            let msg = format!(
+                "Heartbeat watchdog: Discord did not record any progress within {}s",
+                HEARTBEAT_WATCHDOG_SECS
+            );
+            let _ = app_handle.emit("quest-error", &msg);
+            anyhow::bail!(msg);
+        }
+
         if status.reached_target(seconds_needed) {
             return confirm_play_activity_via_api(
                 client,
@@ -432,6 +468,27 @@ pub async fn complete_play_activity_via_heartbeat(
                         "quest-progress",
                         polled_status.progress_percentage(seconds_needed),
                     );
+                    if polled_status.progress_seconds > initial_progress.max(0.0) || polled_status.completed {
+                        saw_progress = true;
+                    }
+                    if !saw_progress
+                        && heartbeat_watchdog_tripped(
+                            initial_progress,
+                            polled_status.progress_seconds,
+                            polled_status.completed,
+                            started_at.elapsed(),
+                        )
+                    {
+                        let _ = client
+                            .send_play_activity_heartbeat(&quest_id, None, true)
+                            .await;
+                        let msg = format!(
+                            "Heartbeat watchdog: Discord did not record any progress within {}s",
+                            HEARTBEAT_WATCHDOG_SECS
+                        );
+                        let _ = app_handle.emit("quest-error", &msg);
+                        anyhow::bail!(msg);
+                    }
                     if polled_status.reached_target(seconds_needed) {
                         return confirm_play_activity_via_api(
                             client,
@@ -509,5 +566,33 @@ mod tests {
             completed: false,
         }
         .reached_target(900));
+    }
+
+    #[test]
+    fn heartbeat_watchdog_trips_only_after_90s_without_progress() {
+        assert!(!heartbeat_watchdog_tripped(
+            0.0,
+            0.0,
+            false,
+            Duration::from_secs(89)
+        ));
+        assert!(heartbeat_watchdog_tripped(
+            0.0,
+            0.0,
+            false,
+            Duration::from_secs(90)
+        ));
+        assert!(!heartbeat_watchdog_tripped(
+            0.0,
+            15.0,
+            false,
+            Duration::from_secs(95)
+        ));
+        assert!(!heartbeat_watchdog_tripped(
+            0.0,
+            0.0,
+            true,
+            Duration::from_secs(95)
+        ));
     }
 }

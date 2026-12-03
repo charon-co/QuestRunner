@@ -3,11 +3,29 @@
     <div class="space-y-6">
       <div class="space-y-6">
         <div class="flex min-w-0 items-center justify-between gap-4">
-          <div class="min-w-0 space-y-2">
+          <div class="min-w-0 space-y-1">
             <h2 class="ui-page-heading text-2xl font-semibold select-none">{{ t('home.dashboard_title') }}</h2>
             <p class="text-sm text-muted-foreground text-pretty">{{ t('home.dashboard_desc') }}</p>
           </div>
+        </div>
 
+        <div v-if="authStore.user" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-2.5">
+            <div class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{{ t('home.view_all') }}</div>
+            <div class="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">{{ viewCounts.all }}</div>
+          </div>
+          <div class="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-2.5">
+            <div class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{{ t('home.view_ready_to_run') }}</div>
+            <div class="mt-1 font-mono text-xl font-semibold tabular-nums text-primary">{{ viewCounts.ready_to_run }}</div>
+          </div>
+          <div class="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-2.5">
+            <div class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{{ t('home.view_ready_to_claim') }}</div>
+            <div class="mt-1 font-mono text-xl font-semibold tabular-nums text-amber-500">{{ viewCounts.ready_to_claim }}</div>
+          </div>
+          <div class="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-2.5">
+            <div class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{{ t('home.view_completed') }}</div>
+            <div class="mt-1 font-mono text-xl font-semibold tabular-nums text-emerald-500">{{ viewCounts.completed }}</div>
+          </div>
         </div>
 
         <QuestViewTabs
@@ -27,12 +45,14 @@
           :complete-all-count="enrolledAllCount"
           :video-count="enrolledVideoCount"
           :game-count="enrolledGameCount"
+          :claim-count="claimableCount"
           @toggle-filters="showFilters = !showFilters"
           @refresh="refreshQuests"
           @accept-all="handleAcceptAll"
           @complete-all="handleCompleteAllTasks"
           @complete-video="handleCompleteAllVideo"
           @complete-game="handleCompleteAllGame"
+          @claim-all="handleClaimAll"
         />
 
         <Card v-if="showFilters" class="animate-in slide-in-from-top-2 duration-200">
@@ -156,8 +176,9 @@
         </div>
         
         <template v-else>
-          <TransitionGroup name="quest-list" tag="div" class="relative space-y-3">
-            <QuestGroup
+          <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_280px]">
+            <div class="flex min-w-0 flex-col gap-2">
+              <QuestGroup
               v-for="group in displayGroups"
               :key="group.key"
               :group="group"
@@ -255,7 +276,55 @@
                 </QuestCard>
               </template>
             </QuestGroup>
-          </TransitionGroup>
+            </div>
+
+            <aside class="sticky top-0 hidden space-y-3 rounded-lg border border-border/60 bg-card/70 p-4 lg:block">
+              <div class="flex items-center justify-between border-b border-border/50 pb-2.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Active Runner</span>
+                <span class="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-primary">
+                  {{ questsStore.gameQuestMode }}
+                </span>
+              </div>
+
+              <div v-if="questsStore.activeQuestId" class="space-y-3">
+                <div>
+                  <div class="text-xs text-muted-foreground">Running Quest</div>
+                  <div class="mt-0.5 truncate text-sm font-semibold text-foreground">
+                    {{ questsStore.quests.find(q => q.id === questsStore.activeQuestId)?.config.messages.quest_name || questsStore.activeQuestId }}
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex justify-between font-mono text-xs">
+                    <span class="text-muted-foreground">Progress</span>
+                    <span class="font-semibold text-primary">{{ Math.round(questsStore.activeQuestProgress) }}%</span>
+                  </div>
+                  <div class="h-2 w-full overflow-hidden rounded-full bg-secondary">
+                    <div class="h-full rounded-full bg-primary transition-all duration-300" :style="{ width: `${Math.min(100, questsStore.activeQuestProgress)}%` }" />
+                  </div>
+                </div>
+                <Button variant="destructive" size="sm" class="w-full" :disabled="questsStore.stopping" @click="questsStore.requestStop()">
+                  <Loader2 v-if="questsStore.stopping" class="mr-2 h-3.5 w-3.5 animate-spin" />
+                  {{ t('home.stop') }}
+                </Button>
+              </div>
+
+              <div v-else class="space-y-2 py-2 text-xs text-muted-foreground">
+                <p>No quest is currently running.</p>
+                <p>Click Start on any quest row or use Batch Actions to queue multiple quests.</p>
+              </div>
+
+              <div class="border-t border-border/50 pt-3 text-xs">
+                <div class="flex items-center justify-between text-muted-foreground">
+                  <span>Queued Tasks</span>
+                  <span class="font-mono font-semibold text-foreground">{{ questsStore.questQueue.length }}</span>
+                </div>
+                <div v-if="questsStore.orbsBalance !== null" class="mt-1.5 flex items-center justify-between text-muted-foreground">
+                  <span>Orbs Balance</span>
+                  <span class="font-mono font-semibold text-primary">{{ questsStore.orbsBalance }}</span>
+                </div>
+              </div>
+            </aside>
+          </div>
           <div v-if="filteredQuests.length === 0" class="rounded-lg border border-dashed p-8 text-center">
             <p class="font-medium">{{ emptyStateText }}</p>
             <div class="mt-3 flex justify-center gap-2">
@@ -590,6 +659,7 @@ import QuestQueueAction from '@/components/QuestQueueAction.vue'
 import type { DetectableGame, PlatformCapabilities, Quest } from '@/api/tauri'
 import {
   acceptQuest as acceptQuestApi,
+  claimQuestReward as claimQuestRewardApi,
   navigateDiscordSpa,
 } from '@/api/tauri'
 import { Button } from '@/components/ui/button'
@@ -1027,6 +1097,10 @@ const enrolledAllCount = computed(() => {
   }).length
 })
 
+const claimableCount = computed(() => {
+  return filteredQuests.value.filter(q => !!q.user_status?.completed_at && !q.user_status?.claimed_at).length
+})
+
 const isBatchAccepting = computed(() => acceptingAllQuestIds.value.size > 0 || groupBusy.value)
 
 const emptyStateText = computed(() => {
@@ -1063,6 +1137,28 @@ function handleAcceptAll() {
   if (toAccept.length === 0) return
   pendingAcceptQuests.value = toAccept
   showAcceptAllDialog.value = true
+}
+
+async function handleClaimAll() {
+  const claimable = filteredQuests.value.filter(q => !!q.user_status?.completed_at && !q.user_status?.claimed_at)
+  if (claimable.length === 0 || claimingQuest.value) return
+  let claimed = 0
+  for (const quest of claimable) {
+    claimingQuest.value = quest.id
+    try {
+      await claimQuestRewardApi(quest.id)
+      claimed++
+    } catch {
+      // Skip quests that require captcha or manual claim
+    }
+  }
+  claimingQuest.value = null
+  await questsStore.fetchQuests(true)
+  if (claimed > 0) {
+    toast.success({ title: `Claimed ${claimed} quest reward${claimed === 1 ? '' : 's'}` })
+  } else {
+    toast.info({ title: 'Could not auto-claim remaining rewards (captcha may be required in Discord).' })
+  }
 }
 
 async function confirmAcceptAll() {
@@ -1558,6 +1654,15 @@ async function claimReward(quest: Quest) {
   claimingQuest.value = quest.id
   if (claimedNoticeTimer) clearTimeout(claimedNoticeTimer)
   claimedNoticeQuestId.value = null
+
+  try {
+    await claimQuestRewardApi(quest.id)
+    await questsStore.fetchQuests(true)
+    toast.success({ title: t('home.claim_reward') })
+    return
+  } catch (apiError) {
+    console.warn('Direct claim failed, falling back to Discord SPA:', apiError)
+  }
 
   try {
     const result = await openRewardQuest(quest.id, {

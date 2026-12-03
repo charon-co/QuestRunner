@@ -6,7 +6,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace;
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
@@ -83,85 +84,85 @@
 
 @layer base {
   :root {
-    --background: 225 30% 96.5%;
-    --foreground: 224 35% 14%;
+    --background: 250 20% 97%;
+    --foreground: 250 28% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 224 35% 14%;
+    --card-foreground: 250 28% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 224 35% 14%;
+    --popover-foreground: 250 28% 12%;
 
-    /* Discord Blurple: #5865F2 -> HSL 235 86% 65% */
-    --primary: 235 86% 65%;
+    /* QuestRunner Violet Accent */
+    --primary: 264 80% 56%;
     --primary-foreground: 0 0% 100%;
-    --control-cap: 210 40% 98%;
+    --control-cap: 250 20% 98%;
 
-    --secondary: 225 26% 93.5%;
-    --secondary-foreground: 224 35% 20%;
+    --secondary: 250 16% 93%;
+    --secondary-foreground: 250 25% 18%;
 
-    --muted: 225 26% 94.5%;
-    --muted-foreground: 222 14% 43%;
+    --muted: 250 16% 94%;
+    --muted-foreground: 250 10% 42%;
 
-    --accent: 230 30% 94%;
-    --accent-foreground: 224 35% 20%;
+    --accent: 260 28% 93%;
+    --accent-foreground: 250 28% 16%;
 
     --destructive: 0 72% 49%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 225 22% 88%;
-    --input: 225 22% 86%;
-    --ring: 235 86% 65%;
+    --border: 250 16% 87%;
+    --input: 250 16% 85%;
+    --ring: 264 80% 56%;
 
-    --radius: 0.75rem;
+    --radius: 0.45rem;
     --surface-highlight: 0 0% 100% / 0.85;
-    --surface-shadow: 228 35% 26% / 0.075;
-    --surface-edge: 225 22% 86% / 0.6;
-    --surface-inset: 228 25% 30% / 0.07;
+    --surface-shadow: 250 35% 18% / 0.08;
+    --surface-edge: 250 16% 84% / 0.65;
+    --surface-inset: 250 25% 24% / 0.07;
     --surface-sheen: 0 0% 100% / 0.22;
-    --surface-recess: 225 26% 95%;
-    --overlay-edge: 225 22% 82%;
-    --shadow-overlay: 0 2px 8px hsl(228 30% 18% / 0.12), 0 16px 40px -6px hsl(228 30% 18% / 0.18);
+    --surface-recess: 250 18% 94%;
+    --overlay-edge: 250 16% 80%;
+    --shadow-overlay: 0 2px 8px hsl(250 30% 14% / 0.12), 0 16px 40px -6px hsl(250 30% 14% / 0.18);
     --motion-control: cubic-bezier(0.2, 0.8, 0.25, 1);
   }
 
   .dark {
-    --background: 225 25% 9%;
-    --foreground: 210 40% 98%;
+    --background: 250 20% 6%;
+    --foreground: 250 15% 96%;
 
-    --card: 225 22% 13%;
-    --card-foreground: 210 40% 98%;
+    --card: 250 16% 10%;
+    --card-foreground: 250 15% 96%;
 
-    --popover: 225 22% 15%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 250 16% 12.5%;
+    --popover-foreground: 250 15% 96%;
 
-    /* Keep the brand hue, with more lightness against dark surfaces. */
-    --primary: 235 86% 72%;
-    --primary-foreground: 225 25% 10%;
+    /* Electric Violet accent matching QuestRunner icon */
+    --primary: 264 84% 66%;
+    --primary-foreground: 250 30% 8%;
 
-    --secondary: 225 20% 18%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 250 14% 15%;
+    --secondary-foreground: 250 15% 96%;
 
-    --muted: 225 20% 16%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 250 14% 13.5%;
+    --muted-foreground: 250 10% 62%;
 
-    --accent: 230 22% 20%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 260 22% 17%;
+    --accent-foreground: 250 15% 96%;
 
     --destructive: 0 72% 62%;
-    --destructive-foreground: 225 25% 10%;
+    --destructive-foreground: 250 25% 10%;
 
-    --border: 225 17% 25%;
-    --input: 225 17% 26%;
-    --ring: 235 86% 72%;
-    --surface-highlight: 220 40% 90% / 0.07;
-    --surface-shadow: 228 45% 3% / 0.22;
-    --surface-edge: 225 20% 35% / 0.45;
-    --surface-inset: 228 45% 3% / 0.3;
-    --surface-sheen: 220 40% 90% / 0.025;
-    --surface-recess: 225 23% 11%;
-    --overlay-edge: 225 20% 36%;
-    --shadow-overlay: 0 2px 8px hsl(228 45% 3% / 0.32), 0 16px 40px -6px hsl(228 45% 3% / 0.48);
+    --border: 250 12% 20%;
+    --input: 250 12% 22%;
+    --ring: 264 84% 66%;
+    --surface-highlight: 250 30% 90% / 0.06;
+    --surface-shadow: 250 45% 2% / 0.32;
+    --surface-edge: 250 14% 25% / 0.55;
+    --surface-inset: 250 45% 2% / 0.36;
+    --surface-sheen: 250 30% 90% / 0.025;
+    --surface-recess: 250 18% 8%;
+    --overlay-edge: 250 14% 28%;
+    --shadow-overlay: 0 2px 8px hsl(250 45% 2% / 0.38), 0 16px 40px -6px hsl(250 45% 2% / 0.55);
   }
 }
 
@@ -188,9 +189,8 @@
 @layer components {
   .ui-card,
   .ui-panel {
-    background-image: linear-gradient(180deg, hsl(var(--surface-sheen)), transparent 5rem);
     border-color: hsl(var(--surface-edge));
-    box-shadow: inset 0 1px 0 hsl(var(--surface-highlight)), 0 3px 6px -4px hsl(var(--surface-shadow)), 0 14px 30px -18px hsl(var(--surface-shadow));
+    box-shadow: 0 2px 8px -4px hsl(var(--surface-shadow));
   }
 
   .ui-recess,
@@ -472,30 +472,49 @@ html.theme-view-transition::view-transition-new(root) {
   display: flex;
   flex: 1;
   min-height: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 12px 12px;
+}
+.app-main-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
   gap: var(--app-layout-gap);
-  padding: 0 12px 12px 0;
 }
 .app-icon-rail {
   display: flex;
-  width: var(--app-rail-width);
+  width: 100%;
+  height: 52px;
   flex-shrink: 0;
-  min-height: 0;
-  flex-direction: column;
+  min-width: 0;
+  flex-direction: row;
   align-items: center;
-  gap: 12px;
-  padding: 0 4px 4px;
-  transform: translateX(calc(var(--app-layout-gap) / 2));
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 10px;
+  border: 1px solid hsl(var(--surface-edge));
+  border-radius: 10px;
+  background: hsl(var(--card) / .72);
+  box-shadow: inset 0 1px 0 hsl(var(--surface-highlight)), 0 8px 20px -16px hsl(var(--surface-shadow));
 }
 .app-rail-button {
   display: inline-flex;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
+  border-radius: 8px;
   color: hsl(var(--muted-foreground));
   transition: background-color 160ms var(--motion-control), color 160ms var(--motion-control);
+}
+.app-nav-tab-button {
+  width: auto;
+  min-width: 40px;
+  padding: 0 12px;
+  gap: 7px;
 }
 .app-rail-button:hover { background: hsl(var(--primary) / .07); color: hsl(var(--foreground)); }
 .app-rail-button-active, .app-rail-button-active:hover {
@@ -512,9 +531,8 @@ html.theme-view-transition::view-transition-new(root) {
   min-width: 0;
   flex-direction: column;
   border: 1px solid hsl(var(--surface-edge));
-  border-radius: 20px;
+  border-radius: 12px;
   background: hsl(var(--card));
-  box-shadow: inset 0 1px 0 hsl(var(--surface-highlight)), 0 14px 32px -24px hsl(var(--surface-shadow));
 }
 .app-workspace { flex: 1; overflow: hidden; }
 .app-settings-panel { width: 208px; flex-shrink: 0; overflow: hidden; background: hsl(var(--muted) / .48); }
@@ -555,18 +573,17 @@ html.theme-view-transition::view-transition-new(root) {
 .app-settings-overlay {
   position: fixed;
   z-index: 60;
-  inset: 48px 0 0 calc(var(--app-rail-width) + 12px);
-  background: hsl(var(--background) / .7);
-  backdrop-filter: blur(3px);
+  inset: 110px 0 0 12px;
+  background: hsl(var(--background) / .75);
 }
 .app-settings-drawer {
   position: fixed;
   z-index: 61;
-  top: 48px;
+  top: 110px;
   bottom: 12px;
-  left: calc(var(--app-rail-width) + 12px);
+  left: 12px;
   width: 208px;
-  max-width: calc(100vw - var(--app-rail-width) - 24px);
+  max-width: calc(100vw - 24px);
   outline: none;
   box-shadow: 8px 0 36px -16px hsl(var(--surface-shadow));
 }
@@ -590,30 +607,30 @@ html.theme-view-transition::view-transition-new(root) {
 .app-rail-navigation {
   display: flex;
   flex: 1;
-  min-height: 0;
-  width: 100%;
-  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  flex-direction: row;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 .app-primary-links {
   display: flex;
   flex: 1;
-  min-height: 44px;
-  width: 100%;
-  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  flex-direction: row;
   align-items: center;
   gap: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 2px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 2px;
   scrollbar-width: none;
 }
 .app-primary-link-items {
   display: flex;
-  width: 100%;
+  width: auto;
   flex-shrink: 0;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   gap: 4px;
 }
@@ -631,11 +648,11 @@ html.theme-view-transition::view-transition-new(root) {
   align-items: center;
   justify-content: center;
 }
-.app-rail-link-item { width: 100%; }
+.app-rail-link-item { width: auto; }
 .app-rail-account-control {
   display: flex;
-  width: 100%;
-  min-height: 44px;
+  width: auto;
+  min-width: 40px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
@@ -656,41 +673,41 @@ html.theme-view-transition::view-transition-new(root) {
 .app-primary-links .app-rail-button:focus-visible { outline-offset: -2px; }
 .app-rail-divider {
   display: block;
-  width: 24px;
-  height: 1px;
+  width: 1px;
+  height: 22px;
   flex-shrink: 0;
   border-radius: 999px;
   background: hsl(var(--border) / .82);
 }
 .app-rail-navigation-divider {
-  margin: 8px auto 0;
+  margin: 0 4px;
 }
 .app-rail-tools {
   display: flex;
   flex-shrink: 0;
-  width: 48px;
-  flex-direction: column;
+  width: auto;
+  flex-direction: row;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 .app-rail-bottom-tools {
   display: flex;
-  width: 100%;
+  width: auto;
   flex-shrink: 0;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 .app-rail-tool-group {
   display: flex;
-  width: 48px;
-  flex-direction: column;
+  width: auto;
+  flex-direction: row;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 .app-rail-display-actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   gap: 4px;
 }
@@ -764,7 +781,6 @@ html.theme-view-transition::view-transition-new(root) {
 .rail-task-progress-frame-value {
   stroke: hsl(var(--primary));
   transition: stroke-dashoffset 320ms var(--motion-control);
-  filter: drop-shadow(0 0 1.5px hsl(var(--primary) / .35));
 }
 .rail-mode-trigger { --mode-light: var(--muted-foreground); color: hsl(var(--mode-light)); }
 .app-rail-button.rail-mode-trigger:hover { color: hsl(var(--mode-light)); }

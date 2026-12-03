@@ -20,6 +20,7 @@ defineProps<{
   completeAllCount: number
   videoCount: number
   gameCount: number
+  claimCount?: number
 }>()
 
 const emit = defineEmits<{
@@ -30,6 +31,7 @@ const emit = defineEmits<{
   completeAll: []
   completeVideo: []
   completeGame: []
+  claimAll: []
 }>()
 </script>
 
@@ -75,11 +77,13 @@ const emit = defineEmits<{
       :complete-all-count="completeAllCount"
       :video-count="videoCount"
       :game-count="gameCount"
+      :claim-count="claimCount"
       :disabled="batchDisabled"
       @accept-all="emit('acceptAll')"
       @complete-all="emit('completeAll')"
       @complete-video="emit('completeVideo')"
       @complete-game="emit('completeGame')"
+      @claim-all="emit('claimAll')"
     />
   </div>
 </template>

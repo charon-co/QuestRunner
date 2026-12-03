@@ -42,7 +42,7 @@ function handleFarm() { open.value = false; emit('farm') }
 </script>
 
 <template>
-  <IconMenu v-if="user" v-model:open="open" :label="label" :side="compact ? 'right' : 'bottom'" :suspended="suspended" content-class="w-64">
+  <IconMenu v-if="user" v-model:open="open" :label="label" side="bottom" :suspended="suspended" content-class="w-64">
     <template #trigger>
         <button type="button" :aria-label="label" :class="compact ? 'app-rail-button' : 'inline-flex h-10 items-center gap-2 rounded-lg px-2 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'">
           <Avatar class="h-8 w-8 shrink-0">

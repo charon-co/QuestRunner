@@ -48,6 +48,13 @@ const running = ref(false)
 const stopping = ref(false)
 const activeExecutable = ref<string | null>(null)
 const activeRpc = ref(false)
+const rpcMinutesAgo = ref(0)
+const rpcTimePresets = [
+  { label: 'Now', minutes: 0 },
+  { label: '30m ago', minutes: 30 },
+  { label: '1h ago', minutes: 60 },
+  { label: '3h ago', minutes: 180 },
+]
 const activeSimulationMode = ref<'process' | 'cdp' | null>(null)
 const activeCdpSession = ref<ManualCdpGameSimulation | null>(null)
 const historyFinalizationPending = ref(false)
@@ -333,7 +340,7 @@ async function handleRunGame() {
         app_id: selectedGame.value.id,
         large_image_key: 'logo',
         large_image_text: selectedGame.value.name,
-        start_timestamp: Date.now()
+        start_timestamp: Date.now() - rpcMinutesAgo.value * 60_000
       }
       try {
         await connectToDiscordRpc(JSON.stringify(activity), 'connect')
@@ -623,6 +630,24 @@ async function handleStopGame() {
                 </div>
 
               </template>
+
+              <div class="space-y-2">
+                <Label>Presence Elapsed Time</Label>
+                <div class="flex flex-wrap gap-1.5">
+                  <Button
+                    v-for="preset in rpcTimePresets"
+                    :key="preset.minutes"
+                    type="button"
+                    size="sm"
+                    :variant="rpcMinutesAgo === preset.minutes ? 'default' : 'outline'"
+                    class="h-7 px-2.5 text-xs"
+                    :disabled="hasActiveSimulation || simulatorBusy"
+                    @click="rpcMinutesAgo = preset.minutes"
+                  >
+                    {{ preset.label }}
+                  </Button>
+                </div>
+              </div>
 
               <div v-if="error" class="p-3 bg-destructive/10 text-destructive rounded-md text-sm">{{ error }}</div>
               <div v-if="success" class="p-3 bg-green-500/10 text-green-600 rounded-md text-sm">{{ success }}</div>

@@ -629,24 +629,39 @@ watch(() => questsStore.cdpPort, () => {
 
 <template>
   <section
-    class="login-panel-stage mx-auto my-auto flex w-full max-w-2xl flex-col gap-6 py-4 sm:py-8"
+    class="login-panel-stage mx-auto my-auto grid w-full max-w-4xl grid-cols-1 items-center gap-8 py-4 sm:py-8 lg:grid-cols-[1fr_1.35fr]"
     aria-labelledby="login-heading"
   >
-    <div class="login-brand-stage flex justify-center py-2 sm:py-4">
-      <div class="flex items-center gap-3 sm:gap-4">
-        <img src="/icons/logo.png" :alt="t('general.title')" class="h-12 w-12 select-none sm:h-14 sm:w-14" />
+    <div class="login-brand-stage flex flex-col justify-center gap-5 py-2 sm:py-4">
+      <div class="flex items-center gap-3.5">
+        <img src="/icons/logo.png" :alt="t('general.title')" class="h-12 w-12 select-none rounded-lg sm:h-14 sm:w-14" />
         <div>
-          <h2 id="login-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">
+          <span class="inline-block rounded bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">QuestRunner</span>
+          <h2 id="login-heading" class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
             {{ t('general.welcome') }}
           </h2>
-          <p class="mt-1 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
-            {{ t('general.login_prompt') }}
-          </p>
         </div>
       </div>
+      <p class="max-w-md text-sm leading-6 text-muted-foreground">
+        {{ t('general.login_prompt') }}
+      </p>
+      <ul class="space-y-2.5 text-xs text-muted-foreground">
+        <li class="flex items-center gap-2.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+          <span>Automated video, stream, and play quest queues</span>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+          <span>Zero-download game simulator &amp; idle playlists</span>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+          <span>Local token extraction &amp; in-memory CDP sessions</span>
+        </li>
+      </ul>
     </div>
 
-    <div class="login-card-shell overflow-hidden rounded-xl border bg-card/60 shadow-[0_16px_50px_-32px_hsl(var(--primary)/0.45)]">
+    <div class="login-card-shell overflow-hidden rounded-lg border bg-card/70 shadow-[0_16px_50px_-32px_hsl(var(--primary)/0.35)]">
       <div class="login-card-content">
       <template v-if="showingDetectedAccounts">
         <div class="flex items-start justify-between gap-4 border-b px-5 py-5 sm:px-6">

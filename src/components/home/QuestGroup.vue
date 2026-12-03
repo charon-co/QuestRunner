@@ -97,7 +97,7 @@ const live = computed(() => {
         <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pt-1" :aria-label="rewardSummary">
           <div v-if="rewards.length" class="flex shrink-0 items-center gap-1.5">
             <div v-for="reward in rewards.slice(0, 3)" :key="rewardKey(reward)" class="flex h-7 w-7 items-center justify-center overflow-hidden rounded-md border border-border/70 bg-muted/70" :class="compact && 'h-6 w-6'">
-              <video v-if="reward.asset?.endsWith('.mp4')" :src="networkMediaUrl(`https://cdn.discordapp.com/${reward.asset}`)" class="h-full w-full object-contain" autoplay loop muted playsinline />
+              <video v-if="reward.asset?.endsWith('.mp4')" :src="networkMediaUrl(`https://cdn.discordapp.com/${reward.asset}`)" class="h-full w-full object-contain" preload="metadata" loop muted playsinline @mouseenter="($event.currentTarget as HTMLVideoElement)?.play().catch(() => {})" @mouseleave="($event.currentTarget as HTMLVideoElement)?.pause()" />
               <img v-else-if="reward.asset" :src="networkMediaUrl(`https://cdn.discordapp.com/${reward.asset}`)" :alt="reward.name" class="h-full w-full object-contain" />
               <img v-else-if="reward.icon === 'orbs'" src="/icons/orbs.png" :alt="reward.name" class="h-5 w-5 object-contain" />
               <Gift v-else class="h-4 w-4 text-pink-400" aria-hidden="true" />

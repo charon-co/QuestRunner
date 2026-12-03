@@ -19,12 +19,12 @@ watch(() => props.suspended, suspended => {
       </PopoverTrigger>
       <PopoverPortal>
         <!-- The default shift-before-flip order only lifts the panel enough to clear the bottom edge. -->
-        <PopoverContent side="right" align="start" :side-offset="16" :collision-padding="{ top: 44, right: 12, bottom: 12, left: 12 }" :aria-label="label" class="ui-popover rail-utility-panel rail-sidebar-popover" @open-auto-focus="emit('open-auto-focus', $event)">
+        <PopoverContent side="bottom" align="end" :side-offset="10" :collision-padding="{ top: 44, right: 12, bottom: 12, left: 12 }" :aria-label="label" class="ui-popover rail-utility-panel rail-sidebar-popover" @open-auto-focus="emit('open-auto-focus', $event)">
           <slot />
         </PopoverContent>
       </PopoverPortal>
       <TooltipPortal>
-        <TooltipContent side="right" :side-offset="10" :collision-padding="{ top: 44, right: 12, bottom: 12, left: 12 }" class="ui-popover z-[80] max-w-64 rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+        <TooltipContent side="bottom" :side-offset="10" :collision-padding="{ top: 44, right: 12, bottom: 12, left: 12 }" class="ui-popover z-[80] max-w-64 rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
           {{ label }}
         </TooltipContent>
       </TooltipPortal>

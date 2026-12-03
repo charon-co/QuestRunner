@@ -1,8 +1,8 @@
 {
   "general": {
-    "title": "Discord Quest Helper",
-    "subtitle": "Dashboard for managing your Discord Quests",
-    "welcome": "Welcome to Discord Quest Helper",
+    "title": "QuestRunner",
+    "subtitle": "Automated Quest & Activity Workspace",
+    "welcome": "Welcome to QuestRunner",
     "login_prompt": "Login with your Discord account to start managing your quests.",
     "theme": {},
     "logout": "Logout",

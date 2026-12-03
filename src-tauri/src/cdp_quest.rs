@@ -207,6 +207,62 @@ const JS_INIT_QUEST_MODULES: &str = r#"
             enumerable: false
         });
 
+        // Rate-limit + 429 retry backoff wrapper for Discord's internal api.post
+        const dqhState = window.__dqh_cdp;
+        if (dqhState.api && typeof dqhState.api.post === "function" && !dqhState.api.__dqhBackoff) {
+            const origPost = dqhState.api.post.bind(dqhState.api);
+            let lastPostAt = 0;
+            const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+            const wrappedPost = async (opts) => {
+                let attempt = 0;
+                while (true) {
+                    const elapsed = Date.now() - lastPostAt;
+                    if (elapsed < 1200) await sleep(1200 - elapsed);
+                    try {
+                        const res = await origPost(opts);
+                        lastPostAt = Date.now();
+                        const retry = res?.body?.retry_after || res?.retry_after;
+                        const status = res?.status || res?.statusCode;
+                        if ((status === 429 || retry) && attempt < 5) {
+                            await sleep(Math.max((Number(retry) || 1) * 1000, 1000));
+                            attempt++;
+                            continue;
+                        }
+                        return res;
+                    } catch (err) {
+                        const retry = err?.body?.retry_after || err?.retry_after;
+                        const status = err?.status || err?.statusCode;
+                        if ((status === 429 || retry) && attempt < 5) {
+                            await sleep(Math.max((Number(retry) || 1) * 1000, 1000));
+                            attempt++;
+                            continue;
+                        }
+                        throw err;
+                    }
+                }
+            };
+            wrappedPost.__dqhBackoff = true;
+            dqhState.api.post = wrappedPost;
+        }
+
+        // Anti-pause visibility hook so Discord does not pause video/stream progress when minimized
+        if (!dqhState._keepAliveInstalled && typeof document !== "undefined" && typeof window?.addEventListener === "function") {
+            dqhState._keepAliveInstalled = true;
+            const forceVisible = (obj, prop, val) => {
+                try { Object.defineProperty(obj, prop, { get: () => val, configurable: true }); } catch (_) {}
+            };
+            forceVisible(document, "hidden", false);
+            forceVisible(document, "visibilityState", "visible");
+            forceVisible(document, "webkitHidden", false);
+            forceVisible(document, "webkitVisibilityState", "visible");
+            const stopVis = (e) => {
+                if (window.__dqh_cdp?.initialized) e.stopImmediatePropagation();
+            };
+            for (const ev of ["visibilitychange", "webkitvisibilitychange", "pagehide"]) {
+                window.addEventListener(ev, stopVis, { capture: true });
+            }
+        }
+
         return JSON.stringify({ success: true, cached: false, apiCandidates: apiCandidates.length });
     } catch (e) {
         return JSON.stringify({ success: false, error: String(e) });
@@ -2431,6 +2487,8 @@ pub async fn complete_play_quest_via_cdp(
 
     // 3. Poll progress using Rust API client (reliable) with CDP fallback
     let poll_interval = Duration::from_secs(15);
+    let started_at = Instant::now();
+    let mut saw_progress = false;
     let initial_pct = if seconds_needed > 0 {
         (initial_progress / seconds_needed as f64) * 100.0
     } else {
@@ -2513,6 +2571,26 @@ pub async fn complete_play_quest_via_cdp(
             ),
             None,
         );
+
+        if progress_secs > initial_progress.max(0.0) || completed {
+            saw_progress = true;
+        }
+        if !saw_progress
+            && crate::quest_completer::heartbeat_watchdog_tripped(
+                initial_progress,
+                progress_secs,
+                completed,
+                started_at.elapsed(),
+            )
+        {
+            cdp_cleanup_after_stop(port, "heartbeat watchdog triggered", false).await;
+            let msg = format!(
+                "Heartbeat watchdog: Discord did not record any progress within {}s",
+                crate::quest_completer::HEARTBEAT_WATCHDOG_SECS
+            );
+            let _ = app_handle.emit("quest-error", &msg);
+            anyhow::bail!(msg);
+        }
 
         if completed || pct >= 100.0 {
             log(
@@ -2615,6 +2693,8 @@ pub async fn complete_stream_quest_via_cdp(
 
     // 3. Poll progress using Rust API client (reliable) with CDP fallback
     let poll_interval = Duration::from_secs(20);
+    let started_at = Instant::now();
+    let mut saw_progress = false;
     let initial_pct = if seconds_needed > 0 {
         (initial_progress / seconds_needed as f64) * 100.0
     } else {
@@ -2696,6 +2776,26 @@ pub async fn complete_stream_quest_via_cdp(
             ),
             None,
         );
+
+        if progress_secs > initial_progress.max(0.0) || completed {
+            saw_progress = true;
+        }
+        if !saw_progress
+            && crate::quest_completer::heartbeat_watchdog_tripped(
+                initial_progress,
+                progress_secs,
+                completed,
+                started_at.elapsed(),
+            )
+        {
+            cdp_cleanup_after_stop(port, "heartbeat watchdog triggered", false).await;
+            let msg = format!(
+                "Heartbeat watchdog: Discord did not record any progress within {}s",
+                crate::quest_completer::HEARTBEAT_WATCHDOG_SECS
+            );
+            let _ = app_handle.emit("quest-error", &msg);
+            anyhow::bail!(msg);
+        }
 
         if completed || pct >= 100.0 {
             log(
@@ -2822,6 +2922,7 @@ pub async fn complete_video_quest_via_cdp(
     let max_duration =
         Duration::from_secs(cdp_video_timeout_secs(seconds_needed, initial_progress));
     let start_time = std::time::Instant::now();
+    let mut saw_progress = false;
 
     loop {
         tokio::select! {
@@ -2868,7 +2969,27 @@ pub async fn complete_video_quest_via_cdp(
                     None,
                 );
 
-                if completed || pct >= 100.0 {
+                if progress_secs > initial_progress.max(0.0) || completed {
+                    saw_progress = true;
+                }
+                if !saw_progress
+                    && crate::quest_completer::heartbeat_watchdog_tripped(
+                        initial_progress,
+                        progress_secs,
+                        completed,
+                        start_time.elapsed(),
+                    )
+                {
+                    cdp_stop_video_quest(port).await;
+                    let msg = format!(
+                        "Heartbeat watchdog: Discord did not record any progress within {}s",
+                        crate::quest_completer::HEARTBEAT_WATCHDOG_SECS
+                    );
+                    let _ = app_handle.emit("quest-error", &msg);
+                    anyhow::bail!(msg);
+                }
+
+        if completed || pct >= 100.0 {
                     log(
                         LogLevel::Info,
                         LogCategory::TokenExtraction,
