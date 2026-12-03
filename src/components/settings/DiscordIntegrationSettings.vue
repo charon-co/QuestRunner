@@ -6,9 +6,16 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useQuestsStore } from '@/stores/quests'
 import {
+  checkCdpStatus,
   createDiscordCdpLauncherShortcut,
+  enableDiscordDevtools,
+  getDiscordDevtoolsStatus,
+  getOAuthRelayStatus,
   listRunningDesktopCdpSessions,
   launchDesktopClientCdp,
+  restartDiscordCdp,
+  startOAuthRelay,
+  stopOAuthRelay,
 } from '@/api/tauri'
 import { desktopClientArgForProvider, useDesktopClientState } from '@/composables/desktopClientState'
 import {
@@ -69,6 +76,79 @@ const discordWasConnected = ref(false)
 const ownerConflict = ref(false)
 const { debugInfo, loadDebugInfo: readDebugInfo, fetchCdpPreview } = useSuperPropertiesDiagnostics()
 const debugInfoLoading = ref(false)
+const devtoolsEnabled = ref(false)
+const devtoolsBusy = ref(false)
+const devtoolsMessage = ref('')
+const oauthRelayRunning = ref(false)
+const oauthRelayBusy = ref(false)
+const cdpRecoverBusy = ref(false)
+const cdpRecoverMessage = ref('')
+
+async function loadPowerToolsStatus() {
+  try {
+    const [dt, relay] = await Promise.all([
+      getDiscordDevtoolsStatus(),
+      getOAuthRelayStatus(),
+    ])
+    devtoolsEnabled.value = dt.enabled
+    oauthRelayRunning.value = relay.running
+  } catch {
+    // Ignore in browser/non-Tauri preview
+  }
+}
+
+async function handleEnableDevtools() {
+  devtoolsBusy.value = true
+  devtoolsMessage.value = ''
+  try {
+    const res = await enableDiscordDevtools()
+    devtoolsEnabled.value = res.enabled
+    devtoolsMessage.value = res.updatedFiles.length > 0
+      ? `Enabled in ${res.updatedFiles.length} Discord settings file(s). Restart Discord to apply.`
+      : 'DevTools already enabled in Discord settings.json.'
+  } catch (e) {
+    devtoolsMessage.value = commandErrorMessage(e)
+  } finally {
+    devtoolsBusy.value = false
+  }
+}
+
+async function handleToggleOAuthRelay() {
+  oauthRelayBusy.value = true
+  try {
+    const res = oauthRelayRunning.value ? await stopOAuthRelay() : await startOAuthRelay()
+    oauthRelayRunning.value = res.running
+  } finally {
+    oauthRelayBusy.value = false
+  }
+}
+
+async function handleRestartAndReattachCdp() {
+  cdpRecoverBusy.value = true
+  cdpRecoverMessage.value = 'Restarting Discord with CDP...'
+  try {
+    await restartDiscordCdp(questsStore.cdpPort)
+    for (let i = 0; i < 12; i++) {
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      const ok = await checkCdpStatus(questsStore.cdpPort)
+      if (ok) {
+        questsStore.cdpAvailable = true
+        await clients.refresh(questsStore.cdpPort)
+        cdpRecoverMessage.value = `Re-attached to CDP port ${questsStore.cdpPort}.`
+        return
+      }
+    }
+    cdpRecoverMessage.value = 'Discord restarted; waiting for CDP port timed out. Click Check CDP again.'
+  } catch (e) {
+    cdpRecoverMessage.value = commandErrorMessage(e)
+  } finally {
+    cdpRecoverBusy.value = false
+  }
+}
+
+onMounted(() => {
+  void loadPowerToolsStatus()
+})
 
 const cdpSectionTone = computed<SettingsTone>(() => cdpStatus.value?.connected ? 'success' : 'warning')
 const cdpStatusTone = computed<SettingsTone>(() => {
@@ -437,6 +517,32 @@ watch(() => questsStore.cdpPort, () => {
           </template>
         </div>
       </AdvancedDisclosure>
+
+      <div class="mt-4 space-y-3 rounded-xl border border-border/60 bg-muted/20 p-4">
+        <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Power Tools & Recovery</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" :disabled="cdpRecoverBusy" @click="handleRestartAndReattachCdp">
+            <Loader2 v-if="cdpRecoverBusy" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
+            Restart Discord & Re-attach CDP
+          </Button>
+          <Button variant="outline" size="sm" :disabled="devtoolsBusy" @click="handleEnableDevtools">
+            <Loader2 v-if="devtoolsBusy" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
+            <Check v-else-if="devtoolsEnabled" class="mr-1.5 h-3.5 w-3.5 text-emerald-500" />
+            {{ devtoolsEnabled ? 'DevTools Enabled' : 'Enable Discord DevTools' }}
+          </Button>
+          <Button
+            :variant="oauthRelayRunning ? 'default' : 'outline'"
+            size="sm"
+            :disabled="oauthRelayBusy"
+            @click="handleToggleOAuthRelay"
+          >
+            <Loader2 v-if="oauthRelayBusy" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
+            OAuth Relay (127.0.0.1:43210): {{ oauthRelayRunning ? 'ON' : 'OFF' }}
+          </Button>
+        </div>
+        <p v-if="cdpRecoverMessage" class="text-xs text-muted-foreground">{{ cdpRecoverMessage }}</p>
+        <p v-if="devtoolsMessage" class="text-xs text-muted-foreground">{{ devtoolsMessage }}</p>
+      </div>
 
   </SettingsSectionCard>
 </template>

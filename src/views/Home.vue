@@ -238,11 +238,32 @@
                         {{ t('home.stop') }}
                       </Button>
 
-                      <QuestQueueAction
+                      <div
                         v-else-if="getQuestType(quest) !== 'activity' && !quest.user_status?.completed_at && canStartQuest(quest) && (questsStore.questQueue.some(item => item.id === quest.id) || (questsStore.activeQuestId && questsStore.activeQuestId !== quest.id))"
-                        :quest="quest"
-                        :disabled="isBatchAccepting || gameIdleStore.isActive"
-                      />
+                        class="flex flex-wrap items-center justify-end gap-1.5"
+                      >
+                        <Button
+                          v-if="questsStore.parallelVideoQuestId === quest.id"
+                          variant="destructive"
+                          size="sm"
+                          @click="questsStore.stopParallelVideo()"
+                        >
+                          Stop Parallel
+                        </Button>
+                        <Button
+                          v-else-if="getQuestType(quest) === 'video' && !questsStore.parallelVideoQuestId"
+                          variant="outline"
+                          size="sm"
+                          :disabled="isBatchAccepting || gameIdleStore.isActive"
+                          @click="questsStore.startParallelVideo(quest)"
+                        >
+                          Run Parallel
+                        </Button>
+                        <QuestQueueAction
+                          :quest="quest"
+                          :disabled="isBatchAccepting || gameIdleStore.isActive"
+                        />
+                      </div>
 
                       <Button
                         v-else-if="!quest.user_status?.completed_at && canStartQuest(quest)"
@@ -344,6 +365,25 @@
               <div v-else class="space-y-2 rounded-xl border border-dashed border-border/60 bg-muted/20 p-3.5 text-xs text-muted-foreground">
                 <p class="font-medium text-foreground/85">Runner Idle</p>
                 <p>Click Start on any quest card or use Batch Actions to queue multiple quests.</p>
+              </div>
+
+              <div
+                v-if="questsStore.parallelVideoQuestId"
+                class="space-y-2 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.06] p-3"
+              >
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold uppercase tracking-wider text-cyan-400">Parallel Video</span>
+                  <span class="font-mono font-semibold text-foreground">{{ Math.round(questsStore.parallelVideoProgress) }}%</span>
+                </div>
+                <div class="truncate text-xs font-medium text-foreground">
+                  {{ questsStore.quests.find(q => q.id === questsStore.parallelVideoQuestId)?.config.messages.quest_name || questsStore.parallelVideoQuestId }}
+                </div>
+                <div class="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                  <div class="h-full rounded-full bg-cyan-400 transition-all duration-300" :style="{ width: `${Math.min(100, questsStore.parallelVideoProgress)}%` }" />
+                </div>
+                <Button variant="outline" size="sm" class="h-7 w-full text-xs" @click="questsStore.stopParallelVideo()">
+                  Stop Parallel Video
+                </Button>
               </div>
 
               <div class="border-t border-border/50 pt-3 text-xs">

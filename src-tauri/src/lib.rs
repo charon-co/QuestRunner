@@ -18,6 +18,7 @@ mod network;
 mod network_media;
 mod notifications;
 mod platform_capabilities;
+mod power_tools;
 mod quest_completer;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 mod runtime_bridge;
@@ -898,6 +899,71 @@ async fn start_video_quest(
     });
     store_running_quest(&state, quest_id_for_state, cancel_tx, join, None).await;
 
+    Ok(())
+}
+
+static PARALLEL_VIDEO_STATE: Lazy<
+    tokio::sync::Mutex<
+        Option<(
+            String,
+            tokio::sync::mpsc::Sender<()>,
+            tokio::task::JoinHandle<()>,
+        )>,
+    >,
+> = Lazy::new(|| tokio::sync::Mutex::new(None));
+
+/// Start a video quest in parallel alongside another running quest
+#[tauri::command]
+async fn start_parallel_video_quest(
+    quest_id: String,
+    seconds_needed: u32,
+    initial_progress: f64,
+    speed_multiplier: f64,
+    heartbeat_interval: u64,
+    state: State<'_, AppState>,
+    app_handle: tauri::AppHandle,
+) -> Result<(), String> {
+    let mut guard = PARALLEL_VIDEO_STATE.lock().await;
+    if let Some((_id, cancel_tx, join)) = guard.take() {
+        let _ = cancel_tx.send(()).await;
+        let _ = tokio::time::timeout(std::time::Duration::from_secs(3), join).await;
+    }
+
+    let client = state
+        .client
+        .lock()
+        .unwrap()
+        .as_ref()
+        .ok_or_else(|| "Not logged in".to_string())?
+        .clone();
+
+    let quest_id_for_state = quest_id.clone();
+    let (cancel_tx, cancel_rx) = tokio::sync::mpsc::channel::<()>(1);
+    let join = tokio::spawn(async move {
+        let _ = quest_completer::complete_parallel_video_quest(
+            &client,
+            quest_id,
+            seconds_needed,
+            initial_progress,
+            speed_multiplier,
+            heartbeat_interval,
+            app_handle,
+            cancel_rx,
+        )
+        .await;
+    });
+    *guard = Some((quest_id_for_state, cancel_tx, join));
+    Ok(())
+}
+
+/// Stop the parallel video quest if one is running
+#[tauri::command]
+async fn stop_parallel_video_quest() -> Result<(), String> {
+    let mut guard = PARALLEL_VIDEO_STATE.lock().await;
+    if let Some((_id, cancel_tx, join)) = guard.take() {
+        let _ = cancel_tx.send(()).await;
+        let _ = tokio::time::timeout(std::time::Duration::from_secs(3), join).await;
+    }
     Ok(())
 }
 
@@ -2572,7 +2638,14 @@ pub fn run() {
             navigate_discord_spa,
             platform_capabilities::get_platform_capabilities,
             runtime_identity::get_runtime_identity_status,
-            runtime_identity::get_runtime_identity_audit
+            runtime_identity::get_runtime_identity_audit,
+            power_tools::get_discord_devtools_status,
+            power_tools::enable_discord_devtools,
+            power_tools::get_oauth_relay_status,
+            power_tools::start_oauth_relay,
+            power_tools::stop_oauth_relay,
+            start_parallel_video_quest,
+            stop_parallel_video_quest
         ])
         .on_window_event(|window, event| {
             if window.label() == "main" {

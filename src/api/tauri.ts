@@ -1148,3 +1148,55 @@ export async function exitAppNow(): Promise<void> {
 export async function clearAuthenticatedSession(): Promise<void> {
   await invoke('clear_authenticated_session')
 }
+
+export interface DiscordDevtoolsStatus {
+  foundFiles: string[]
+  enabled: boolean
+  updatedFiles: string[]
+}
+
+export interface OAuthRelayStatus {
+  running: boolean
+  port: number
+  url: string
+}
+
+export async function getDiscordDevtoolsStatus(): Promise<DiscordDevtoolsStatus> {
+  return await invoke('get_discord_devtools_status')
+}
+
+export async function enableDiscordDevtools(): Promise<DiscordDevtoolsStatus> {
+  return await invoke('enable_discord_devtools')
+}
+
+export async function getOAuthRelayStatus(): Promise<OAuthRelayStatus> {
+  return await invoke('get_oauth_relay_status')
+}
+
+export async function startOAuthRelay(): Promise<OAuthRelayStatus> {
+  return await invoke('start_oauth_relay')
+}
+
+export async function stopOAuthRelay(): Promise<OAuthRelayStatus> {
+  return await invoke('stop_oauth_relay')
+}
+
+export async function startParallelVideoQuest(
+  questId: string,
+  secondsNeeded: number,
+  initialProgress: number,
+  speedMultiplier: number,
+  heartbeatInterval: number,
+): Promise<void> {
+  return await invoke('start_parallel_video_quest', {
+    questId,
+    secondsNeeded,
+    initialProgress,
+    speedMultiplier,
+    heartbeatInterval,
+  })
+}
+
+export async function stopParallelVideoQuest(): Promise<void> {
+  return await invoke('stop_parallel_video_quest')
+}

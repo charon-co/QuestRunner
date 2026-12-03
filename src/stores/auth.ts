@@ -17,6 +17,37 @@ import { useNow } from '@vueuse/core'
 import { getNitroOrbsClaim } from '@/utils/nitroOrbsCountdown'
 import { commandErrorMessage } from '@/utils/commandError'
 
+export interface SavedAccount {
+  id: string
+  username: string
+  global_name: string | null
+  avatar: string | null
+  token: string
+}
+
+const SAVED_ACCOUNTS_KEY = 'questRunner_savedAccounts_v1'
+
+function loadSavedAccounts(): SavedAccount[] {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SAVED_ACCOUNTS_KEY) : null
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.filter((item): item is SavedAccount => Boolean(item?.id && item?.token)) : []
+  } catch {
+    return []
+  }
+}
+
+function persistSavedAccounts(accounts: SavedAccount[]) {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(accounts))
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export const useAuthStore = defineStore('auth', () => {
   const { t } = useI18n()
   const user = ref<DiscordUser | null>(null)
@@ -24,6 +55,7 @@ export const useAuthStore = defineStore('auth', () => {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const detectedAccounts = ref<ExtractedAccount[]>([])
+  const savedAccounts = ref<SavedAccount[]>(loadSavedAccounts())
 
   // Discord's Program Rewards endpoint owns the monthly Orbs schedule.
   const nitroProgramReward = ref<ProgramReward | null>(null)
@@ -94,6 +126,17 @@ export const useAuthStore = defineStore('auth', () => {
         if (progress.phase !== 'complete') onProgress?.(progress)
       })
       token.value = tokenValue
+      if (user.value) {
+        const entry: SavedAccount = {
+          id: user.value.id,
+          username: user.value.username,
+          global_name: user.value.global_name,
+          avatar: user.value.avatar,
+          token: tokenValue,
+        }
+        savedAccounts.value = [entry, ...savedAccounts.value.filter(a => a.id !== entry.id)]
+        persistSavedAccounts(savedAccounts.value)
+      }
 
       // After successful login, wait for SuperProperties fetch to complete
       // This ensures all data is ready before ending the loading state
@@ -269,12 +312,24 @@ export const useAuthStore = defineStore('auth', () => {
     return null
   })
 
+  async function switchAccount(accountId: string) {
+    const account = savedAccounts.value.find(a => a.id === accountId)
+    if (!account) return false
+    return await loginWithToken(account.token)
+  }
+
+  function removeSavedAccount(accountId: string) {
+    savedAccounts.value = savedAccounts.value.filter(a => a.id !== accountId)
+    persistSavedAccounts(savedAccounts.value)
+  }
+
   return {
     user,
     token,
     loading,
     error,
     detectedAccounts,
+    savedAccounts,
     nitroProgramReward,
     programRewardLoading,
     programRewardError,
@@ -283,6 +338,8 @@ export const useAuthStore = defineStore('auth', () => {
     tryAutoDetect,
     loginWithToken,
     loginViaCdp,
+    switchAccount,
+    removeSavedAccount,
     logout,
     fetchNitroProgramReward
   }

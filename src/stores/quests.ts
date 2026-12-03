@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
+import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import type { Quest, DetectableGame, DesktopClientArg, ExcludedQuest, GameIdleDuration, GameQuestMode, PlatformCapabilities } from '@/api/tauri'
 import { firstProgressValue, firstStartableTask, getQuestKind, isVideoTask, playActivityProgressPercentage } from '@/utils/questTasks'
 import { canQueueGroupMember } from '@/utils/questGroups'
@@ -45,6 +46,8 @@ export type QueuePauseReason =
 import {
   getQuestsFull,
   startVideoQuest,
+  startParallelVideoQuest,
+  stopParallelVideoQuest,
   startStreamQuest,
   stopQuest,
   onQuestProgress,
@@ -2234,6 +2237,76 @@ export const useQuestsStore = defineStore('quests', () => {
   // Fire-and-forget; failure is handled inside the action.
   void initPlatformCapabilities()
 
+  const parallelVideoQuestId = ref<string | null>(null)
+  const parallelVideoProgress = ref(0)
+  let parallelUnlistens: UnlistenFn[] = []
+
+  async function cleanupParallelListeners() {
+    for (const unlisten of parallelUnlistens) {
+      try { unlisten() } catch { /* ignore */ }
+    }
+    parallelUnlistens = []
+  }
+
+  async function stopParallelVideo() {
+    await stopParallelVideoQuest().catch(() => undefined)
+    await cleanupParallelListeners()
+    parallelVideoQuestId.value = null
+    parallelVideoProgress.value = 0
+  }
+
+  async function startParallelVideo(quest: Quest) {
+    const task = firstStartableTask(quest)
+    if (!task || !isVideoTask(task)) {
+      throw new Error('Only video quests can run in parallel')
+    }
+    const secondsNeeded = task.target || 0
+    const initialProgress = firstProgressValue(quest, task.type)
+    await stopParallelVideo()
+    parallelVideoQuestId.value = quest.id
+    parallelVideoProgress.value = initialProgress
+
+    const [uProg, uComp, uStop, uErr] = await Promise.all([
+      listen<[string, number]>('parallel-video-progress', ({ payload: [qid, pct] }) => {
+        if (qid === parallelVideoQuestId.value) {
+          parallelVideoProgress.value = pct
+        }
+      }),
+      listen<string>('parallel-video-complete', async ({ payload: qid }) => {
+        if (qid !== parallelVideoQuestId.value) return
+        parallelVideoProgress.value = 100
+        if (soundCueEnabled.value) playCompletionChime()
+        if (autoClaimEnabled.value) {
+          try { await claimQuestReward(qid) } catch { /* ignore */ }
+        }
+        await cleanupParallelListeners()
+        parallelVideoQuestId.value = null
+        await fetchQuests(true)
+      }),
+      listen<string>('parallel-video-stopped', async ({ payload: qid }) => {
+        if (qid !== parallelVideoQuestId.value) return
+        await cleanupParallelListeners()
+        parallelVideoQuestId.value = null
+        parallelVideoProgress.value = 0
+      }),
+      listen<[string, string]>('parallel-video-error', async ({ payload: [qid, err] }) => {
+        if (qid !== parallelVideoQuestId.value) return
+        error.value = err
+        await cleanupParallelListeners()
+        parallelVideoQuestId.value = null
+      }),
+    ])
+    parallelUnlistens = [uProg, uComp, uStop, uErr]
+
+    await startParallelVideoQuest(
+      quest.id,
+      secondsNeeded,
+      initialProgress,
+      speedMultiplier.value,
+      heartbeatInterval.value,
+    )
+  }
+
   return {
     quests,
     excludedQuests,
@@ -2338,6 +2411,11 @@ export const useQuestsStore = defineStore('quests', () => {
     queuePauseReason,
     lastPlayRequest,
     switchToCdpAndRetry,
-    dismissSoftError
+    dismissSoftError,
+    // Parallel Video execution alongside another active quest
+    parallelVideoQuestId,
+    parallelVideoProgress,
+    startParallelVideo,
+    stopParallelVideo
   }
 })

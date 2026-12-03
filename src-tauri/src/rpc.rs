@@ -35,6 +35,8 @@ pub(crate) struct ActivityParams {
     #[serde(alias = "start_timestamp")]
     timestamp: Option<i64>,
     activity_kind: Option<i32>,
+    party_size: Option<u32>,
+    party_max: Option<u32>,
 }
 
 impl ActivityParams {
@@ -65,6 +67,11 @@ impl ActivityParams {
             activity["assets"] = json!({"large_image": key});
             if let Some(text) = presence_text(self.large_image_text.as_deref()) {
                 activity["assets"]["large_text"] = json!(text);
+            }
+        }
+        if let (Some(size), Some(max)) = (self.party_size, self.party_max) {
+            if size >= 1 && max >= size {
+                activity["party"] = json!({"size": [size, max]});
             }
         }
         activity

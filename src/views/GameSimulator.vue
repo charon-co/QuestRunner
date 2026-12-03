@@ -49,6 +49,10 @@ const stopping = ref(false)
 const activeExecutable = ref<string | null>(null)
 const activeRpc = ref(false)
 const rpcMinutesAgo = ref(0)
+const rpcDetails = ref('')
+const rpcState = ref('')
+const rpcPartySize = ref('')
+const rpcPartyMax = ref('')
 const rpcTimePresets = [
   { label: 'Now', minutes: 0 },
   { label: '30m ago', minutes: 30 },
@@ -336,8 +340,14 @@ async function handleRunGame() {
     // This also covers the case where the game has no known executables but
     // the user provided a custom name — we still have the app_id for RPC.
     if (mode.value === 'select' && selectedGame.value) {
+      const parsedPartySize = Number.parseInt(rpcPartySize.value, 10)
+      const parsedPartyMax = Number.parseInt(rpcPartyMax.value, 10)
       const activity = {
         app_id: selectedGame.value.id,
+        details: rpcDetails.value.trim() || undefined,
+        state: rpcState.value.trim() || undefined,
+        party_size: Number.isFinite(parsedPartySize) && parsedPartySize > 0 ? parsedPartySize : undefined,
+        party_max: Number.isFinite(parsedPartyMax) && parsedPartyMax >= parsedPartySize ? parsedPartyMax : undefined,
         large_image_key: 'logo',
         large_image_text: selectedGame.value.name,
         start_timestamp: Date.now() - rpcMinutesAgo.value * 60_000
@@ -646,6 +656,49 @@ async function handleStopGame() {
                   >
                     {{ preset.label }}
                   </Button>
+                </div>
+              </div>
+
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div class="space-y-1.5">
+                  <Label for="rpc-details">RPC Details (Optional)</Label>
+                  <Input
+                    id="rpc-details"
+                    v-model="rpcDetails"
+                    placeholder="e.g. Ranked Match"
+                    :disabled="hasActiveSimulation || simulatorBusy"
+                  />
+                </div>
+                <div class="space-y-1.5">
+                  <Label for="rpc-state">RPC State (Optional)</Label>
+                  <Input
+                    id="rpc-state"
+                    v-model="rpcState"
+                    placeholder="e.g. In Party"
+                    :disabled="hasActiveSimulation || simulatorBusy"
+                  />
+                </div>
+                <div class="space-y-1.5">
+                  <Label for="rpc-party-size">Party Size (Optional)</Label>
+                  <Input
+                    id="rpc-party-size"
+                    v-model="rpcPartySize"
+                    type="number"
+                    min="1"
+                    placeholder="1"
+                    :disabled="hasActiveSimulation || simulatorBusy"
+                  />
+                </div>
+                <div class="space-y-1.5">
+                  <Label for="rpc-party-max">Party Max (Optional)</Label>
+                  <Input
+                    id="rpc-party-max"
+                    v-model="rpcPartyMax"
+                    type="number"
+                    min="1"
+                    placeholder="5"
+                    :disabled="hasActiveSimulation || simulatorBusy"
+                  />
                 </div>
               </div>
 

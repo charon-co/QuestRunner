@@ -7,7 +7,7 @@ import { useUserBadgesStore } from '@/stores/userBadges'
 import { ACCOUNT_BADGES, badgeCount, badgeIcon } from '@/utils/userBadges'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { ChevronDown, Gamepad2, LogOut, Swords, Trophy } from 'lucide-vue-next'
+import { Check, ChevronDown, Gamepad2, LogOut, Plus, Swords, Trash2, Trophy } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import IconMenu from './IconMenu.vue'
 
@@ -39,6 +39,15 @@ const avatarUrl = computed(() => user.value?.avatar
   ? networkMediaUrl(`https://cdn.discordapp.com/avatars/${user.value.id}/${user.value.avatar}.png?size=128`) : undefined)
 function handleLogout() { open.value = false; emit('logout') }
 function handleFarm() { open.value = false; emit('farm') }
+async function handleSwitchAccount(accountId: string) {
+  if (accountId === user.value?.id) return
+  open.value = false
+  await authStore.switchAccount(accountId)
+}
+function handleRemoveAccount(accountId: string, event: Event) {
+  event.stopPropagation()
+  authStore.removeSavedAccount(accountId)
+}
 </script>
 
 <template>
@@ -79,7 +88,39 @@ function handleFarm() { open.value = false; emit('farm') }
         </li>
       </ul>
       <p v-if="badgesStore.failed && !badgesStore.badges.length" class="px-2 pb-2 text-xs text-muted-foreground" role="status">{{ t('sidebar.badges_unavailable') }}</p>
+      <div v-if="authStore.savedAccounts.length > 0" class="mx-2 mb-1 border-t border-border pt-2">
+        <div class="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Saved Accounts</div>
+        <div class="max-h-40 space-y-0.5 overflow-y-auto">
+          <div
+            v-for="acc in authStore.savedAccounts"
+            :key="acc.id"
+            class="flex items-center justify-between gap-1 rounded-md px-2 py-1.5 text-xs hover:bg-muted/70"
+          >
+            <button
+              type="button"
+              class="flex min-w-0 flex-1 items-center gap-2 text-left"
+              @click="handleSwitchAccount(acc.id)"
+            >
+              <Check v-if="acc.id === user.id" class="h-3.5 w-3.5 shrink-0 text-primary" />
+              <span v-else class="h-3.5 w-3.5 shrink-0" />
+              <span class="truncate font-medium">{{ acc.global_name || acc.username }}</span>
+            </button>
+            <button
+              v-if="acc.id !== user.id"
+              type="button"
+              class="rounded p-1 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+              aria-label="Remove saved account"
+              @click="handleRemoveAccount(acc.id, $event)"
+            >
+              <Trash2 class="h-3 w-3" />
+            </button>
+          </div>
+        </div>
+      </div>
       <div class="mx-2 mb-1 h-px bg-border" />
+      <DropdownMenuItem class="gap-2" @select="handleLogout">
+        <Plus class="h-4 w-4" />Add / Switch Account
+      </DropdownMenuItem>
       <DropdownMenuItem class="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive" @select="handleLogout">
         <LogOut class="h-4 w-4" />{{ t('general.logout') }}
       </DropdownMenuItem>

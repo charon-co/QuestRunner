@@ -16,6 +16,7 @@ import { useDiscordConsoleStore } from '@/stores/discordConsole'
 import { useToastStore } from '@/stores/toast'
 import { checkCdpStatus } from '@/api/tauri'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { createDiscordConsoleLifecycle } from '@/composables/discordConsoleLifecycle'
 import { consoleFallbackTab, consoleTabEnabled } from '@/utils/discordConsole'
 import { useI18n } from 'vue-i18n'
@@ -226,6 +227,7 @@ onMounted(() => {
 
   // Listen for tab navigation events from toast actions
   window.addEventListener('app:navigate', handleAppNavigate)
+  window.addEventListener('keydown', handleWindowHotkey)
 })
 
 onUnmounted(() => {
@@ -235,7 +237,27 @@ onUnmounted(() => {
   window.removeEventListener('beforeunload', closeConsoleOnUnload)
   void consoleLifecycle.stop()
   window.removeEventListener('app:navigate', handleAppNavigate)
+  window.removeEventListener('keydown', handleWindowHotkey)
 })
+
+async function handleWindowHotkey(e: KeyboardEvent) {
+  const target = e.target as HTMLElement | null
+  const isTyping = !!target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
+  const isToggleCombo = (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'h') || (!isTyping && !e.ctrlKey && !e.altKey && !e.metaKey && e.shiftKey && (e.key === '>' || e.key === '.'))
+  if (!isToggleCombo) return
+  e.preventDefault()
+  try {
+    const win = getCurrentWindow()
+    if (await win.isMinimized()) {
+      await win.unminimize()
+      await win.setFocus()
+    } else {
+      await win.minimize()
+    }
+  } catch {
+    // Ignore outside Tauri
+  }
+}
 
 function handleAppNavigate(e: Event) {
   const tab = (e as CustomEvent<string>).detail

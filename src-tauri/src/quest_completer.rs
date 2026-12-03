@@ -90,7 +90,59 @@ pub async fn complete_video_quest(
     speed_multiplier: f64,
     heartbeat_interval: u64,
     app_handle: tauri::AppHandle,
+    cancel_rx: tokio::sync::mpsc::Receiver<()>,
+) -> Result<()> {
+    complete_video_quest_impl(
+        client,
+        quest_id,
+        seconds_needed,
+        initial_progress,
+        speed_multiplier,
+        heartbeat_interval,
+        app_handle,
+        cancel_rx,
+        false,
+    )
+    .await
+}
+
+/// Complete a video quest in parallel alongside another active quest.
+#[allow(clippy::too_many_arguments)]
+pub async fn complete_parallel_video_quest(
+    client: &DiscordApiClient,
+    quest_id: String,
+    seconds_needed: u32,
+    initial_progress: f64,
+    speed_multiplier: f64,
+    heartbeat_interval: u64,
+    app_handle: tauri::AppHandle,
+    cancel_rx: tokio::sync::mpsc::Receiver<()>,
+) -> Result<()> {
+    complete_video_quest_impl(
+        client,
+        quest_id,
+        seconds_needed,
+        initial_progress,
+        speed_multiplier,
+        heartbeat_interval,
+        app_handle,
+        cancel_rx,
+        true,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn complete_video_quest_impl(
+    client: &DiscordApiClient,
+    quest_id: String,
+    seconds_needed: u32,
+    initial_progress: f64,
+    speed_multiplier: f64,
+    heartbeat_interval: u64,
+    app_handle: tauri::AppHandle,
     mut cancel_rx: tokio::sync::mpsc::Receiver<()>,
+    parallel: bool,
 ) -> Result<()> {
     // Progress control parameters (based on power0matin research)
     // Speed: how many seconds to advance per update (configurable)
@@ -122,7 +174,11 @@ pub async fn complete_video_quest(
             _ = sleep(Duration::from_secs(wait_secs)) => {},
             _ = cancel_rx.recv() => {
                 println!("Video quest cancelled");
-                let _ = app_handle.emit("quest-stopped", ());
+                if parallel {
+                    let _ = app_handle.emit("parallel-video-stopped", quest_id.clone());
+                } else {
+                    let _ = app_handle.emit("quest-stopped", ());
+                }
                 return Ok(());
             }
         }
@@ -142,7 +198,12 @@ pub async fn complete_video_quest(
             Ok(completed) => {
                 // Calculate and emit progress percentage
                 let progress = (timestamp / seconds_needed as f64 * 100.0).min(100.0);
-                let _ = app_handle.emit("quest-progress", progress);
+                if parallel {
+                    let _ =
+                        app_handle.emit("parallel-video-progress", (quest_id.clone(), progress));
+                } else {
+                    let _ = app_handle.emit("quest-progress", progress);
+                }
 
                 println!(
                     "Video quest progress: {:.1}% ({:.0}/{} s)",
@@ -150,14 +211,25 @@ pub async fn complete_video_quest(
                 );
 
                 if completed || timestamp >= seconds_needed as f64 {
-                    let _ = app_handle.emit("quest-complete", ());
+                    if parallel {
+                        let _ = app_handle.emit("parallel-video-complete", quest_id.clone());
+                    } else {
+                        let _ = app_handle.emit("quest-complete", ());
+                    }
                     println!("Video quest completed!");
                     return Ok(());
                 }
             }
             Err(e) => {
                 println!("Video progress update failed: {}", e);
-                let _ = app_handle.emit("quest-error", format!("{:#}", e));
+                if parallel {
+                    let _ = app_handle.emit(
+                        "parallel-video-error",
+                        (quest_id.clone(), format!("{:#}", e)),
+                    );
+                } else {
+                    let _ = app_handle.emit("quest-error", format!("{:#}", e));
+                }
                 return Err(e);
             }
         }
