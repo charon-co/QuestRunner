@@ -777,12 +777,20 @@ async fn ensure_cdp_account_consistency(
         .clone()
         .ok_or_else(|| "Not logged in".to_string())?;
 
-    let session = cdp_client::capture_discord_auth_via_cdp(
-        cdp_port,
-        std::time::Duration::from_secs(8),
-    )
-    .await
-    .map_err(|error| {
+    let mut session_result =
+        cdp_client::capture_discord_auth_via_cdp(cdp_port, std::time::Duration::from_secs(8)).await;
+    if let Err(ref error) = session_result {
+        let msg = error.to_string();
+        if msg.contains("read_failed") || msg.contains("deadline") {
+            tokio::time::sleep(std::time::Duration::from_millis(350)).await;
+            session_result = cdp_client::capture_discord_auth_via_cdp(
+                cdp_port,
+                std::time::Duration::from_secs(8),
+            )
+            .await;
+        }
+    }
+    let session = session_result.map_err(|error| {
         format!(
             "Could not verify the account open in the desktop client on CDP port {cdp_port}: {error}"
         )
