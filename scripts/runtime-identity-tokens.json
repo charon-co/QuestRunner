@@ -6,7 +6,7 @@
   "identity": {
     "publicName": "QuestRunner",
     "publicBinary": "QuestRunner",
-    "bundleIdentifier": "com.masterain.discord-quest-helper",
+    "bundleIdentifier": "app.questrunner",
     "mainBinary": "meridian",
     "bridgeBinary": "waybridge",
     "runnerBuildBinary": "stagecraft",

@@ -348,11 +348,11 @@ test('Linux AppDir audit requires desktop integration with the neutral runtime',
   Buffer.from('89504e470d0a1a0a', 'hex').copy(pngHeader);
   pngHeader.writeUInt32BE(64, 16);
   pngHeader.writeUInt32BE(64, 20);
-  writeFileSync(join(iconDir, 'com.masterain.discord-quest-helper.png'), pngHeader);
+  writeFileSync(join(iconDir, 'app.questrunner.png'), pngHeader);
   writeFileSync(join(desktopDir, 'public.desktop'), `[Desktop Entry]
 Name=${IDENTITY.publicName}
 Exec=meridian
-Icon=com.masterain.discord-quest-helper
+Icon=app.questrunner
 StartupWMClass=meridian
 Terminal=false
 Type=Application

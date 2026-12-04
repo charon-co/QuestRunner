@@ -3,7 +3,7 @@
   "productName": "QuestRunner",
   "mainBinaryName": "QuestRunner",
   "version": "1.0.0",
-  "identifier": "com.masterain.discord-quest-helper",
+  "identifier": "app.questrunner",
   "build": {
     "beforeDevCommand": "pnpm run dev",
     "devUrl": "http://localhost:5173",
