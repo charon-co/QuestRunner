@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { networkMediaUrl } from '@/utils/networkMedia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { onClickOutside, useNow } from '@vueuse/core'
+import { onClickOutside, refDebounced, useNow } from '@vueuse/core'
 import { nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { open } from '@tauri-apps/plugin-shell'
@@ -26,7 +26,16 @@ const { t, locale } = useI18n()
 const store = useGlobalQuestsStore()
 const auth = useAuthStore()
 const accountQuests = useQuestsStore()
-const now = useNow({ interval: 1_000 })
+const now = useNow({ interval: 60_000 })
+const nowMs = computed(() => now.value.getTime())
+const searchInput = ref(store.filters.query)
+const debouncedSearch = refDebounced(searchInput, 120)
+watch(debouncedSearch, value => {
+  store.filters.query = value
+})
+watch(() => store.filters.query, value => {
+  if (value !== searchInput.value) searchInput.value = value
+})
 const expanded = ref(new Set<string>())
 const failedImages = ref(new Set<string>())
 const countryQuery = ref('')
@@ -40,8 +49,8 @@ const openingQuest = ref<string | null>(null)
 const { ipInfo, ipInfoFailed, ipInfoLoading } = storeToRefs(store)
 const completed = computed(() => completedGlobalQuestIds(accountQuests.quests, auth.user?.id ?? null, accountQuests.questAccountId))
 const accepted = computed(() => acceptedGlobalQuestIds(accountQuests.quests, auth.user?.id ?? null, accountQuests.questAccountId))
-const visible = computed(() => filterGlobalQuests(store.quests, store.restrictions, store.filters, now.value.getTime(), completed.value, accepted.value))
-const total = computed(() => store.quests.filter(quest => quest.expiresAt && Date.parse(quest.expiresAt) > now.value.getTime()).length)
+const visible = computed(() => filterGlobalQuests(store.quests, store.restrictions, store.filters, nowMs.value, completed.value, accepted.value))
+const total = computed(() => store.quests.filter(quest => quest.expiresAt && Date.parse(quest.expiresAt) > nowMs.value).length)
 const filterCount = computed(() => store.filters.tasks.length + store.filters.rewards.length
   + store.filters.regions.length + store.filters.ages.length + Number(Boolean(store.filters.country)))
 const groups = [
@@ -128,8 +137,16 @@ function rewardLabel(reward: GlobalQuestReward) {
 function hasRewardDetails(reward: GlobalQuestReward) {
   return reward.premiumQuantity !== null || Boolean(reward.expiresAt) || reward.instructions.length > 0
 }
+const dateFormatter = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
+const dateLabelCache = new Map<string, string>()
+watch(locale, () => { dateLabelCache.clear() })
 function dateLabel(value: string | null) {
-  return value ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : t('global_quests.unknown')
+  if (!value) return t('global_quests.unknown')
+  const cached = dateLabelCache.get(value)
+  if (cached) return cached
+  const formatted = dateFormatter.value.format(new Date(value))
+  dateLabelCache.set(value, formatted)
+  return formatted
 }
 function toggleDetails(id: string) { if (expanded.value.has(id)) expanded.value.delete(id); else expanded.value.add(id) }
 async function openQuest(id: string) {
@@ -194,7 +211,7 @@ async function refresh() {
       <div class="flex flex-wrap items-center gap-2">
         <div class="relative min-w-48 flex-1">
           <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input v-model="store.filters.query" :aria-label="t('global_quests.search')" :placeholder="t('global_quests.search')" class="pl-9" />
+          <Input v-model="searchInput" :aria-label="t('global_quests.search')" :placeholder="t('global_quests.search')" class="pl-9" />
         </div>
         <Button variant="outline" class="gap-2" :aria-expanded="store.showFilters" aria-controls="global-quest-filters" @click="store.showFilters = !store.showFilters">
           <Filter class="h-4 w-4" />{{ t('global_quests.filters') }}<Badge v-if="filterCount" variant="secondary">{{ filterCount }}</Badge>
@@ -311,10 +328,10 @@ async function refresh() {
       <Button v-if="filterCount || store.filters.query" variant="ghost" class="mt-3" @click="clearFilters">{{ t('global_quests.clear') }}</Button>
     </div>
     <ul v-else class="space-y-1.5" :aria-label="t('nav.global_quests')">
-      <li v-for="quest in visible" :key="quest.id" class="ui-panel overflow-hidden rounded-xl border bg-card" :data-quest-id="quest.id" :data-completed="completed.has(quest.id)" :data-accepted="accepted.has(quest.id)">
+      <li v-for="quest in visible" :key="quest.id" class="global-quest-item ui-panel overflow-hidden rounded-xl border bg-card" :data-quest-id="quest.id" :data-completed="completed.has(quest.id)" :data-accepted="accepted.has(quest.id)">
         <div class="global-quest-row" :class="completed.has(quest.id) && 'global-quest-row--completed'">
           <div class="flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded bg-muted">
-            <img v-if="quest.thumbnailUrl && !failedImages.has(quest.id)" :src="networkMediaUrl(quest.thumbnailUrl)" alt="" loading="lazy" class="h-full w-full object-cover" @error="failedImages.add(quest.id)">
+            <img v-if="quest.thumbnailUrl && !failedImages.has(quest.id)" :src="networkMediaUrl(quest.thumbnailUrl)" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover" @error="failedImages.add(quest.id)">
             <ImageOff v-else class="h-5 w-5 text-muted-foreground" />
           </div>
           <div class="min-w-0 space-y-1">
@@ -322,7 +339,7 @@ async function refresh() {
               <h3 class="truncate text-sm font-semibold leading-snug" :title="quest.name">{{ quest.name }}</h3>
               <Badge v-if="accepted.has(quest.id)" variant="outline" class="shrink-0 gap-1 border-sky-500/30 bg-sky-500/10 px-1.5 py-0 text-[10px] text-sky-700 dark:text-sky-400"><Check class="h-3 w-3" />{{ t('global_quests.accepted') }}</Badge>
               <Badge v-if="completed.has(quest.id)" variant="outline" class="global-completed-badge shrink-0 gap-1 border-green-500/30 bg-green-500/10 px-1.5 py-0 text-[10px] text-green-700 dark:text-green-400"><CheckCircle2 class="h-3 w-3" />{{ t('global_quests.completed') }}</Badge>
-              <Badge v-if="quest.startsAt && Date.parse(quest.startsAt) > now.getTime()" variant="outline">{{ t('global_quests.upcoming') }}</Badge>
+              <Badge v-if="quest.startsAt && Date.parse(quest.startsAt) > nowMs" variant="outline">{{ t('global_quests.upcoming') }}</Badge>
             </div>
             <div class="flex flex-wrap gap-1">
               <GlobalQuestTaskBadges :tasks="quest.tasks" compact />
@@ -373,6 +390,10 @@ async function refresh() {
 </template>
 
 <style scoped>
+.global-quest-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
 .global-quest-row {
   display: grid;
   grid-template-columns: 3.5rem minmax(0, 1.7fr) minmax(0, 1fr) minmax(5.5rem, auto) 2rem;
