@@ -186,8 +186,8 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="idle-shell space-y-5" :class="immersive && 'is-immersive'" aria-labelledby="game-idle-heading">
-    <div v-if="!immersive" class="idle-controls grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-      <div>
+    <div v-if="!immersive" class="idle-controls flex flex-col gap-5 2xl:flex-row 2xl:items-end 2xl:justify-between">
+      <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2 text-primary">
           <RotateCcw class="h-4 w-4" />
           <span class="text-xs font-semibold tracking-[0.16em] uppercase">{{ t('game_idle.eyebrow') }}</span>
