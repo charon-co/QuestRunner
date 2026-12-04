@@ -1,8 +1,8 @@
 {
   "general": {
-    "title": "Discord Quest Helper",
+    "title": "QuestRunner",
     "subtitle": "Discordクエスト管理ダッシュボード",
-    "welcome": "Discord Quest Helperへようこそ",
+    "welcome": "QuestRunnerへようこそ",
     "login_prompt": "Discordアカウントでログインしてクエストの管理を始めましょう。",
     "theme": {},
     "logout": "ログアウト",

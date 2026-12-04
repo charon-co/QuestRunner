@@ -36,10 +36,10 @@ enum Kind {
 impl Kind {
     fn asset(self, tag: &str) -> String {
         match self {
-            Self::Msi => format!("discord-quest-helper-Windows-x64-{tag}-setup.msi"),
-            Self::Portable => format!("discord-quest-helper-Windows-x64-{tag}-portable.zip"),
-            Self::MacApp => format!("discord-quest-helper-MacOS-arm64-{tag}.app.tar.gz"),
-            Self::AppImage => format!("discord-quest-helper-Linux-x86_64-{tag}.AppImage"),
+            Self::Msi => format!("QuestRunner-Windows-x64-{tag}-setup.msi"),
+            Self::Portable => format!("QuestRunner-Windows-x64-{tag}-portable.zip"),
+            Self::MacApp => format!("QuestRunner-MacOS-arm64-{tag}.app.tar.gz"),
+            Self::AppImage => format!("QuestRunner-Linux-x86_64-{tag}.AppImage"),
         }
     }
 }
@@ -172,7 +172,8 @@ impl Cache {
         for entry in entries.flatten() {
             let name = entry.file_name();
             let name = name.to_string_lossy();
-            if (name.starts_with("discord-quest-helper-") && Some(name.as_ref()) != kept.as_deref())
+            if ((name.starts_with("QuestRunner-") || name.starts_with("discord-quest-helper-"))
+                && Some(name.as_ref()) != kept.as_deref())
                 || name.starts_with("download-")
                 || (name == "ready.json" && kept.is_none())
             {
@@ -408,7 +409,7 @@ async fn get_asset(url: &str) -> Result<reqwest::Response> {
                     .connect_timeout(Duration::from_secs(15))
                     .read_timeout(Duration::from_secs(45))
                     .timeout(Duration::from_secs(30 * 60))
-                    .user_agent("Discord-Quest-Helper")
+                    .user_agent("QuestRunner")
             })
             .await?;
         let response = client
@@ -828,9 +829,9 @@ mod tests {
         let mut release: Release = serde_json::from_value(serde_json::json!({
             "tag_name": "0.14.0",
             "assets": [
-                {"name": "discord-quest-helper-Windows-x64-0.14.0-setup.msi", "size": 100},
-                {"name": "discord-quest-helper-Windows-x64-0.14.0-portable.zip", "size": 200},
-                {"name": "discord-quest-helper-Windows-x64-0.14.0-setup.msi.sig", "size": 300}
+                {"name": "QuestRunner-Windows-x64-0.14.0-setup.msi", "size": 100},
+                {"name": "QuestRunner-Windows-x64-0.14.0-portable.zip", "size": 200},
+                {"name": "QuestRunner-Windows-x64-0.14.0-setup.msi.sig", "size": 300}
             ]
         }))
         .unwrap();

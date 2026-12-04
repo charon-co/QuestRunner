@@ -3449,7 +3449,7 @@ fn linux_xdg_data_home() -> Result<std::path::PathBuf, String> {
 fn linux_cdp_launcher_desktop_path() -> Result<std::path::PathBuf, String> {
     Ok(linux_xdg_data_home()?
         .join("applications")
-        .join("com.masterain.discord-quest-helper.cdp.desktop"))
+        .join("app.questrunner.cdp.desktop"))
 }
 
 #[cfg(target_os = "linux")]
