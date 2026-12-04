@@ -366,9 +366,9 @@ mod tests {
         let file = dir.path().join("settings.json");
         std::fs::write(&file, r#"{"IS_MINIMIZED": false}"#).unwrap();
 
-        assert_eq!(patch_settings_file(&file).unwrap(), true);
+        assert!(patch_settings_file(&file).unwrap());
         assert!(is_devtools_enabled_in_file(&file));
-        assert_eq!(patch_settings_file(&file).unwrap(), false);
+        assert!(!patch_settings_file(&file).unwrap());
     }
 
     #[test]
