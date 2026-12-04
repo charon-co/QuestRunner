@@ -2121,6 +2121,7 @@ export const useQuestsStore = defineStore('quests', () => {
     preparingQueuedQuestId.value = null
     cancelQueueAdvance()
     void cancelKeepAliveAndStopGame()
+    void stopParallelVideo()
     stopDialogOpen.value = false
     stopDialogQuestId.value = null
     completingQuestId.value = null
@@ -2249,7 +2250,12 @@ export const useQuestsStore = defineStore('quests', () => {
   }
 
   async function stopParallelVideo() {
-    await stopParallelVideoQuest().catch(() => undefined)
+    if (!parallelVideoQuestId.value && parallelUnlistens.length === 0) return
+    try {
+      await stopParallelVideoQuest()
+    } catch {
+      // Ignore if Tauri or mock doesn't expose parallel video stop
+    }
     await cleanupParallelListeners()
     parallelVideoQuestId.value = null
     parallelVideoProgress.value = 0

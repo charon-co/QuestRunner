@@ -902,15 +902,14 @@ async fn start_video_quest(
     Ok(())
 }
 
-static PARALLEL_VIDEO_STATE: Lazy<
-    tokio::sync::Mutex<
-        Option<(
-            String,
-            tokio::sync::mpsc::Sender<()>,
-            tokio::task::JoinHandle<()>,
-        )>,
-    >,
-> = Lazy::new(|| tokio::sync::Mutex::new(None));
+type ParallelVideoTask = (
+    String,
+    tokio::sync::mpsc::Sender<()>,
+    tokio::task::JoinHandle<()>,
+);
+
+static PARALLEL_VIDEO_STATE: Lazy<tokio::sync::Mutex<Option<ParallelVideoTask>>> =
+    Lazy::new(|| tokio::sync::Mutex::new(None));
 
 /// Start a video quest in parallel alongside another running quest
 #[tauri::command]

@@ -338,14 +338,9 @@ pub async fn start_oauth_relay() -> Result<OAuthRelayStatus, String> {
     let client = reqwest::Client::new();
 
     let handle = tokio::spawn(async move {
-        loop {
-            match listener.accept().await {
-                Ok((stream, _)) => {
-                    let c = client.clone();
-                    tokio::spawn(handle_relay_connection(stream, c));
-                }
-                Err(_) => break,
-            }
+        while let Ok((stream, _)) = listener.accept().await {
+            let c = client.clone();
+            tokio::spawn(handle_relay_connection(stream, c));
         }
     });
 
