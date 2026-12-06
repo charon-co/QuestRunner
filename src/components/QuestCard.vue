@@ -89,6 +89,9 @@ const progress = computed(() => {
   if (isActiveQuest.value) {
     return Math.min(100, questsStore.activeQuestProgress)
   }
+  if (questsStore.parallelVideoQuestId === props.quest.id) {
+    return Math.min(100, questsStore.parallelVideoProgress)
+  }
   
   const targetTask = firstTargetTask(props.quest)
   const target = targetTask?.target || targetDuration.value
@@ -333,7 +336,7 @@ const activeTimeText = computed(() => {
         <div class="flex shrink-0 items-center gap-3 sm:gap-4">
           <div class="w-28 space-y-1 sm:w-36">
             <div class="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
-              <span>{{ Math.round(progress) }}%</span>
+              <span>{{ Math.floor(progress) }}%</span>
               <span v-if="isActiveQuest" class="text-primary">{{ activeTimeText }}</span>
               <span v-else-if="targetDuration">{{ formatDuration(targetDuration) }}</span>
             </div>

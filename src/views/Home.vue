@@ -343,7 +343,7 @@
                       />
                     </svg>
                     <span class="absolute font-mono text-sm font-bold tabular-nums text-foreground">
-                      {{ Math.round(questsStore.activeQuestProgress) }}%
+                      {{ Math.floor(questsStore.activeQuestProgress) }}%
                     </span>
                   </div>
                   <div class="min-w-0 flex-1 space-y-1">
