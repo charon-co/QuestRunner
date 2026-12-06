@@ -10,6 +10,8 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Check, ChevronDown, Gamepad2, LogOut, Plus, Swords, Trash2, Trophy } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import IconMenu from './IconMenu.vue'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 
 withDefaults(defineProps<{ compact?: boolean; suspended?: boolean }>(), { compact: false, suspended: false })
 const { t, locale } = useI18n()
@@ -20,6 +22,9 @@ const user = computed(() => authStore.user)
 const label = computed(() => t('sidebar.account_menu', { name: user.value?.global_name || user.value?.username }))
 const open = ref(false)
 const failedIcons = ref(new Set<number>())
+const addingToken = ref(false)
+const newTokenInput = ref('')
+const addAccountBusy = ref(false)
 const badgeRows = computed(() => ACCOUNT_BADGES.flatMap(definition => {
   const badge = badgesStore.badges.find(b => b.badge_id === definition.id && b.owned === true)
   if (!badge) return []
@@ -47,6 +52,21 @@ async function handleSwitchAccount(accountId: string) {
 function handleRemoveAccount(accountId: string, event: Event) {
   event.stopPropagation()
   authStore.removeSavedAccount(accountId)
+}
+async function handleAddTokenAccount() {
+  const tokenVal = newTokenInput.value.trim()
+  if (!tokenVal || addAccountBusy.value) return
+  addAccountBusy.value = true
+  try {
+    const ok = await authStore.loginWithToken(tokenVal)
+    if (ok) {
+      newTokenInput.value = ''
+      addingToken.value = false
+      open.value = false
+    }
+  } finally {
+    addAccountBusy.value = false
+  }
 }
 </script>
 
@@ -118,9 +138,32 @@ function handleRemoveAccount(accountId: string, event: Event) {
         </div>
       </div>
       <div class="mx-2 mb-1 h-px bg-border" />
-      <DropdownMenuItem class="gap-2" @select="handleLogout">
-        <Plus class="h-4 w-4" />Add / Switch Account
-      </DropdownMenuItem>
+      <div v-if="addingToken" class="space-y-2 px-2 py-2" @keydown.stop>
+        <Input
+          v-model="newTokenInput"
+          type="password"
+          placeholder="Paste Discord token..."
+          class="h-8 text-xs"
+          :disabled="addAccountBusy"
+          @keydown.enter.prevent="handleAddTokenAccount"
+        />
+        <div class="flex gap-1.5">
+          <Button size="sm" class="h-7 flex-1 text-xs" :disabled="addAccountBusy || !newTokenInput.trim()" @click="handleAddTokenAccount">
+            {{ addAccountBusy ? 'Adding...' : 'Add & Switch' }}
+          </Button>
+          <Button size="sm" variant="ghost" class="h-7 text-xs" :disabled="addAccountBusy" @click="addingToken = false">
+            Cancel
+          </Button>
+        </div>
+      </div>
+      <button
+        v-else
+        type="button"
+        class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground"
+        @click.stop="addingToken = true"
+      >
+        <Plus class="h-4 w-4" />Add Account by Token
+      </button>
       <DropdownMenuItem class="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive" @select="handleLogout">
         <LogOut class="h-4 w-4" />{{ t('general.logout') }}
       </DropdownMenuItem>

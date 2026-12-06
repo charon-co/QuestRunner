@@ -663,6 +663,22 @@ watch(() => questsStore.cdpPort, () => {
 
     <div class="login-card-shell overflow-hidden rounded-lg border bg-card/70 shadow-[0_16px_50px_-32px_hsl(var(--primary)/0.35)]">
       <div class="login-card-content">
+      <div v-if="authStore.savedAccounts.length > 0 && !showingDetectedAccounts" class="border-b px-5 py-4 sm:px-6">
+        <div class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Saved Accounts</div>
+        <div class="flex flex-wrap gap-2">
+          <Button
+            v-for="acc in authStore.savedAccounts"
+            :key="acc.id"
+            variant="outline"
+            size="sm"
+            class="h-8 gap-2 text-xs"
+            :disabled="busy"
+            @click="authStore.switchAccount(acc.id)"
+          >
+            <span>{{ acc.global_name || acc.username }}</span>
+          </Button>
+        </div>
+      </div>
       <template v-if="showingDetectedAccounts">
         <div class="flex items-start justify-between gap-4 border-b px-5 py-5 sm:px-6">
           <div>
