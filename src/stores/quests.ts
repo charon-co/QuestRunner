@@ -183,10 +183,10 @@ export const useQuestsStore = defineStore('quests', () => {
   // Game polling interval (seconds) - for Play/Game quests progress detection
   const STORAGE_GAME_POLLING_KEY = 'questHelper_gamePollingInterval'
   const savedGamePolling = localStorage.getItem(STORAGE_GAME_POLLING_KEY)
-  let initialGamePolling = savedGamePolling ? parseInt(savedGamePolling) : 120
+  let initialGamePolling = savedGamePolling ? parseInt(savedGamePolling) : 30
   // Validate range (30 to 300)
   if (isNaN(initialGamePolling) || initialGamePolling < 30 || initialGamePolling > 300) {
-    initialGamePolling = 120
+    initialGamePolling = 30
   }
   const gamePollingInterval = ref(initialGamePolling)
 
