@@ -339,11 +339,11 @@
                         stroke-linecap="round"
                         class="text-primary transition-all duration-300"
                         :stroke-dasharray="226.19"
-                        :stroke-dashoffset="226.19 * (1 - Math.min(100, Math.max(0, questsStore.activeQuestProgress)) / 100)"
+                        :stroke-dashoffset="226.19 * (1 - Math.min(100, Math.max(0, questsStore.activeQuestProgress, questsStore.localProgress)) / 100)"
                       />
                     </svg>
                     <span class="absolute font-mono text-sm font-bold tabular-nums text-foreground">
-                      {{ Math.floor(questsStore.activeQuestProgress) }}%
+                      {{ Math.floor(Math.min(100, Math.max(questsStore.activeQuestProgress, questsStore.localProgress))) }}%
                     </span>
                   </div>
                   <div class="min-w-0 flex-1 space-y-1">
@@ -352,7 +352,7 @@
                       {{ questsStore.quests.find(q => q.id === questsStore.activeQuestId)?.config.messages.quest_name || questsStore.activeQuestId }}
                     </div>
                     <div v-if="questsStore.activeQuestTargetDuration > 0" class="font-mono text-[11px] text-primary">
-                      ETA ~{{ Math.max(0, Math.ceil((questsStore.activeQuestTargetDuration * (1 - questsStore.activeQuestProgress / 100)) / (questsStore.activeQuestType === 'video' ? questsStore.speedMultiplier : 1) / 60)) }}m left
+                      ETA ~{{ Math.max(0, Math.ceil((questsStore.activeQuestTargetDuration * (1 - Math.min(100, Math.max(questsStore.activeQuestProgress, questsStore.localProgress)) / 100)) / (questsStore.activeQuestType === 'video' ? questsStore.speedMultiplier : 1) / 60)) }}m left
                     </div>
                   </div>
                 </div>

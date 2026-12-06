@@ -85,9 +85,9 @@ const targetDuration = computed(() => {
 const progress = computed(() => {
   if (props.quest.user_status?.completed_at) return 100
   
-  // If this quest is active, use real-time progress from store (already a percentage 0-100)
+  // If this quest is active, use live progress (at least confirmed server progress)
   if (isActiveQuest.value) {
-    return Math.min(100, questsStore.activeQuestProgress)
+    return Math.min(100, Math.max(questsStore.activeQuestProgress, questsStore.localProgress))
   }
   if (questsStore.parallelVideoQuestId === props.quest.id) {
     return Math.min(100, questsStore.parallelVideoProgress)
@@ -216,7 +216,8 @@ const progressBarStyle = computed(() => {
 const activeTimeText = computed(() => {
   if (!isActiveQuest.value) return ''
   const total = targetDuration.value
-  const currentSeconds = (questsStore.activeQuestProgress / 100) * total // Use confirmed progress for text? Or pending?
+  const livePct = Math.min(100, Math.max(questsStore.activeQuestProgress, questsStore.localProgress))
+  const currentSeconds = (livePct / 100) * total
   // Let's match QuestProgress.vue: use confirmed for text 1, total for text 2
   // Format: "MM:ss / MM:ss"
   

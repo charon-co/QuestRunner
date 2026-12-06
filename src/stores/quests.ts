@@ -886,35 +886,43 @@ export const useQuestsStore = defineStore('quests', () => {
   }
 
   // --- Local Progress Simulation ---
+  function syncLocalProgressNow() {
+    if (!activeQuestId.value || activeQuestProgress.value >= 100) {
+      stopProgressSimulation()
+      return false
+    }
+
+    const now = Date.now()
+    const deltaSeconds = (now - simLastTime) / 1000
+    simLastTime = now
+
+    const targetSeconds = activeQuestTargetDuration.value
+    if (targetSeconds > 0 && deltaSeconds > 0) {
+      const addedPercent = (deltaSeconds * simCurrentSpeed / targetSeconds) * 100
+      localProgress.value += addedPercent
+    }
+
+    localProgress.value = Math.max(localProgress.value, activeQuestProgress.value)
+    localProgress.value = Math.min(localProgress.value, 100)
+    return true
+  }
+
   function startProgressSimulation(speed: number) {
     stopProgressSimulation() // Clear any existing
     simCurrentSpeed = speed
     simLastTime = Date.now()
     localProgress.value = activeQuestProgress.value
 
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', syncLocalProgressNow)
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', syncLocalProgressNow)
+    }
+
     // Loop
     const loop = () => {
-      if (!activeQuestId.value || activeQuestProgress.value >= 100) {
-        stopProgressSimulation()
-        return
-      }
-
-      const now = Date.now()
-      const deltaSeconds = (now - simLastTime) / 1000
-      simLastTime = now
-
-      const targetSeconds = activeQuestTargetDuration.value
-      if (targetSeconds > 0) {
-        const addedPercent = (deltaSeconds * simCurrentSpeed / targetSeconds) * 100
-        localProgress.value += addedPercent
-      }
-
-      // Clamp logic:
-      // Always at least activeQuestProgress (blue bar)
-      // Never more than 100
-      localProgress.value = Math.max(localProgress.value, activeQuestProgress.value)
-      localProgress.value = Math.min(localProgress.value, 100)
-
+      if (!syncLocalProgressNow()) return
       simAnimationFrame = requestAnimationFrame(loop)
     }
 
@@ -922,6 +930,12 @@ export const useQuestsStore = defineStore('quests', () => {
   }
 
   function stopProgressSimulation() {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('focus', syncLocalProgressNow)
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', syncLocalProgressNow)
+    }
     if (simAnimationFrame !== null) {
       cancelAnimationFrame(simAnimationFrame)
       simAnimationFrame = null
