@@ -1728,12 +1728,14 @@ async function claimReward(quest: Quest) {
   if (claimedNoticeTimer) clearTimeout(claimedNoticeTimer)
   claimedNoticeQuestId.value = null
 
+  let directClaimError: unknown = null
   try {
     await claimQuestRewardApi(quest.id)
     await questsStore.fetchQuests(true)
     toast.success({ title: t('home.claim_reward') })
     return
   } catch (apiError) {
+    directClaimError = apiError
     console.warn('Direct claim failed, falling back to Discord SPA:', apiError)
   }
 
@@ -1747,7 +1749,15 @@ async function claimReward(quest: Quest) {
       claimedNoticeQuestId.value = quest.id
       claimedNoticeTimer = setTimeout(() => { claimedNoticeQuestId.value = null }, 4000)
     } else {
-      toast.info(manualRewardClaimNotice(t))
+      const reason = directClaimError instanceof Error ? directClaimError.message : String(directClaimError ?? '')
+      if (reason.toLowerCase().includes('captcha')) {
+        toast.info({
+          title: 'CAPTCHA required to claim',
+          description: 'Discord requires a CAPTCHA for this reward. Claim it directly in Discord (or connect CDP to jump there).',
+        })
+      } else {
+        toast.info(manualRewardClaimNotice(t))
+      }
     }
   } catch (error) {
     console.error('Failed to open Discord quest page:', error)
