@@ -1275,7 +1275,7 @@ export const useQuestsStore = defineStore('quests', () => {
       const currentProgress = quest.user_status?.progress
       const currentCheckpointValue = activityTaskKey && currentProgress?.[activityTaskKey]?.value != null
         ? currentProgress[activityTaskKey].value ?? 0
-        : Object.values(currentProgress ?? {})[0]?.value ?? 0
+        : Math.max(0, ...Object.values(currentProgress ?? {}).map(v => v?.value ?? 0))
       const completedCheckpoints = Math.min(
         checkpointCount,
         Math.max(0, Math.floor(currentCheckpointValue))

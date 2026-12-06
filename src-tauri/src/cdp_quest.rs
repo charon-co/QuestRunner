@@ -752,8 +752,9 @@ fn js_spoof_play_game_for(
                     if (data && data.userStatus) {{
                         if (data.userStatus.progress) {{
                             const vals = Object.values(data.userStatus.progress);
-                            if (vals.length > 0 && vals[0].value !== undefined) {{
-                                progress = Math.floor(vals[0].value);
+                            const maxVal = Math.max(0, ...vals.map(v => (v && typeof v.value === 'number') ? v.value : 0));
+                            if (vals.length > 0) {{
+                                progress = Math.floor(maxVal);
                             }}
                         }} else if (data.userStatus.streamProgressSeconds !== undefined) {{
                             progress = data.userStatus.streamProgressSeconds;
@@ -940,8 +941,9 @@ fn js_spoof_stream(app_id: &str) -> String {
                 if (data && data.userStatus) {{
                     if (data.userStatus.progress) {{
                         const vals = Object.values(data.userStatus.progress);
-                        if (vals.length > 0 && vals[0].value !== undefined) {{
-                            progress = Math.floor(vals[0].value);
+                        const maxVal = Math.max(0, ...vals.map(v => (v && typeof v.value === 'number') ? v.value : 0));
+                        if (vals.length > 0) {{
+                            progress = Math.floor(maxVal);
                         }}
                     }} else if (data.userStatus.streamProgressSeconds !== undefined) {{
                         progress = data.userStatus.streamProgressSeconds;
@@ -1149,8 +1151,9 @@ fn js_start_video_quest(quest_id: &str, seconds_needed: u32, initial_seconds: f6
                         storeCompleted = !!q.userStatus.completedAt;
                         if (q.userStatus.progress) {{
                             const vals = Object.values(q.userStatus.progress);
-                            if (vals.length > 0 && vals[0].value !== undefined) {{
-                                storeProgress = vals[0].value;
+                            const maxVal = Math.max(0, ...vals.map(v => (v && typeof v.value === 'number') ? v.value : 0));
+                            if (vals.length > 0) {{
+                                storeProgress = maxVal;
                             }}
                         }}
                     }}
@@ -1229,8 +1232,9 @@ fn js_query_progress(quest_id: &str) -> String {
                         let progressSeconds = 0;
                         if (quest.user_status.progress) {{
                             const vals = Object.values(quest.user_status.progress);
-                            if (vals.length > 0 && vals[0].value !== undefined) {{
-                                progressSeconds = vals[0].value;
+                            const maxVal = Math.max(0, ...vals.map(v => (v && typeof v.value === 'number') ? v.value : 0));
+                            if (vals.length > 0) {{
+                                progressSeconds = maxVal;
                             }}
                         }} else if (quest.user_status.stream_progress_seconds !== undefined) {{
                             progressSeconds = quest.user_status.stream_progress_seconds;
@@ -1264,8 +1268,9 @@ fn js_query_progress(quest_id: &str) -> String {
         let progressSeconds = 0;
         if (userStatus.progress) {{
             const vals = Object.values(userStatus.progress);
-            if (vals.length > 0 && vals[0].value !== undefined) {{
-                progressSeconds = vals[0].value;
+            const maxVal = Math.max(0, ...vals.map(v => (v && typeof v.value === 'number') ? v.value : 0));
+            if (vals.length > 0) {{
+                progressSeconds = maxVal;
             }}
         }} else if (userStatus.streamProgressSeconds !== undefined) {{
             progressSeconds = userStatus.streamProgressSeconds;

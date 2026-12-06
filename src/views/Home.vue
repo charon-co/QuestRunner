@@ -373,7 +373,7 @@
               >
                 <div class="flex items-center justify-between text-[11px]">
                   <span class="font-semibold uppercase tracking-wider text-cyan-400">Parallel Video</span>
-                  <span class="font-mono font-semibold text-foreground">{{ Math.round(questsStore.parallelVideoProgress) }}%</span>
+                  <span class="font-mono font-semibold text-foreground">{{ Math.floor(questsStore.parallelVideoProgress) }}%</span>
                 </div>
                 <div class="truncate text-xs font-medium text-foreground">
                   {{ questsStore.quests.find(q => q.id === questsStore.parallelVideoQuestId)?.config.messages.quest_name || questsStore.parallelVideoQuestId }}

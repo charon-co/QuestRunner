@@ -428,10 +428,10 @@ const activeTimeText = computed(() => {
       <div class="space-y-2">
         <div class="flex justify-between text-sm">
           <span class="text-muted-foreground">
-            {{ t('quest.progress') }}: {{ Math.round(progress) }}%
+            {{ t('quest.progress') }}: {{ Math.floor(progress) }}%
             <span v-if="hasLinkedProgress" class="ml-2 inline-flex items-center gap-1 text-xs text-primary">
               <Link2 class="h-3 w-3" aria-hidden="true" />
-              {{ t('quest_group.linked_progress') }} · {{ Math.round(questsStore.activeQuestProgress) }}%
+              {{ t('quest_group.linked_progress') }} · {{ Math.floor(questsStore.activeQuestProgress) }}%
             </span>
             <span v-if="isActiveQuest" class="ml-2 font-mono text-xs text-muted-foreground/80">
                ({{ activeTimeText }})
