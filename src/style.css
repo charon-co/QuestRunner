@@ -1072,7 +1072,7 @@ html.theme-view-transition::view-transition-new(root) {
     gap: 12px;
   }
   .app-icon-rail {
-    width: 214px;
+    width: 224px;
     height: 100%;
     flex-direction: column;
     align-items: stretch;
@@ -1080,6 +1080,22 @@ html.theme-view-transition::view-transition-new(root) {
     padding: 12px 10px;
     border-radius: 14px;
     gap: 12px;
+    background: linear-gradient(180deg, hsl(var(--card) / 0.94) 0%, hsl(var(--card) / 0.82) 68%, hsl(var(--primary) / 0.06) 100%);
+    transition: width 180ms var(--motion-control);
+  }
+  .app-icon-rail.app-icon-rail-collapsed {
+    width: 70px;
+    padding: 12px 8px;
+  }
+  .app-icon-rail.app-icon-rail-collapsed .app-nav-tab-button {
+    justify-content: center;
+    padding: 0;
+  }
+  .app-icon-rail.app-icon-rail-collapsed .app-rail-tools {
+    justify-content: center;
+  }
+  .app-icon-rail.app-icon-rail-collapsed .app-rail-account-control {
+    justify-content: center;
   }
   .app-rail-navigation {
     flex-direction: column;

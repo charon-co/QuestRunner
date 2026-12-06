@@ -129,6 +129,11 @@ const languageLabel = computed(() => t('sidebar.change_language', { language: su
 
 // Debug mode state
 const debugModeEnabled = ref(false)
+const sidebarCollapsed = ref(localStorage.getItem('questRunner_sidebarCollapsed') === 'true')
+function toggleSidebarCollapsed() {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+  try { localStorage.setItem('questRunner_sidebarCollapsed', String(sidebarCollapsed.value)) } catch { /* ignore */ }
+}
 
 
 
@@ -307,8 +312,8 @@ watch(
         <DiscordCdpExitDialog />
         <TitleBar :brand-visible="!immersiveGameIdle" />
         <div class="app-layout" :class="{ 'app-layout-immersive': immersiveGameIdle }">
-          <header v-show="!immersiveGameIdle" class="app-icon-rail">
-            <AppNavigation :current="currentTab" :debug-enabled="debugModeEnabled" :console-enabled="consoleAvailable" :suspended="immersiveGameIdle" @navigate="currentTab = $event">
+          <header v-show="!immersiveGameIdle" class="app-icon-rail" :class="{ 'app-icon-rail-collapsed': sidebarCollapsed }">
+            <AppNavigation :current="currentTab" :debug-enabled="debugModeEnabled" :console-enabled="consoleAvailable" :suspended="immersiveGameIdle" :collapsed="sidebarCollapsed" @navigate="currentTab = $event" @toggle-collapse="toggleSidebarCollapsed">
               <AppRailSequence class="app-rail-tools" role="group" :aria-label="t('sidebar.utilities')">
                 <div v-if="authStore.user && (questsStore.activeQuestId || questsStore.questQueue.length || questsStore.error)" key="quest-progress" class="app-rail-sequence-item">
                   <QuestProgress />
@@ -352,8 +357,8 @@ watch(
               </AppRailSequence>
             </AppNavigation>
             <AppRailSequence class="app-rail-account-control">
-              <div v-if="authStore.user" key="account" class="app-rail-sequence-item">
-                <AccountMenu compact :suspended="immersiveGameIdle" @logout="authStore.logout" @farm="openGameIdle" />
+              <div v-if="authStore.user" key="account" class="app-rail-sequence-item w-full">
+                <AccountMenu :compact="sidebarCollapsed" :suspended="immersiveGameIdle" @logout="authStore.logout" @farm="openGameIdle" />
               </div>
               <div v-else key="login" class="app-rail-sequence-item">
                 <IconTooltip :label="t('auth.login')" side="bottom" :disabled="immersiveGameIdle">
