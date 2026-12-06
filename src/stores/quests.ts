@@ -843,18 +843,24 @@ export const useQuestsStore = defineStore('quests', () => {
       return
     }
 
-    // Update progress
+    // Update progress (take the highest task progress so Stream/Play quests never stick on a 0-value task key)
     const progressObj = quest.user_status?.progress
     let currentSeconds = 0
     if (progressObj && typeof progressObj === 'object') {
-      const vals = Object.values(progressObj as Record<string, { value?: number }>)
-      if (vals.length > 0 && vals[0]?.value) currentSeconds = vals[0].value
+      for (const entry of Object.values(progressObj as Record<string, { value?: number | null }>)) {
+        if (typeof entry?.value === 'number' && entry.value > currentSeconds) {
+          currentSeconds = entry.value
+        }
+      }
     }
 
     const target = activeQuestTargetDuration.value
     if (target > 0) {
       const pct = (currentSeconds / target) * 100
       activeQuestProgress.value = pct
+      if (pct > localProgress.value) {
+        localProgress.value = Math.min(100, pct)
+      }
     }
   }
 

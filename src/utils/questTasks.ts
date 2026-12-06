@@ -150,8 +150,13 @@ export function firstProgressValue(quest: Quest, taskKey?: string): number {
     return progress[taskKey].value ?? 0
   }
 
-  const first = Object.values(progress)[0]
-  return first?.value ?? 0
+  let maxVal = 0
+  for (const entry of Object.values(progress)) {
+    if (typeof entry?.value === 'number' && entry.value > maxVal) {
+      maxVal = entry.value
+    }
+  }
+  return maxVal
 }
 
 export function firstTargetTask(quest: Quest): QuestTaskView | null {
